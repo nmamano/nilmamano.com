@@ -95,6 +95,12 @@ const nextConfig = {
         destination: "/blog/personal-app-store",
         permanent: true,
       },
+      {
+        // Short link printed on the knight's tour handout (Dec 2026).
+        source: "/knight-demo",
+        destination: "https://nmamano.github.io/MinCrossingsKnightsTour/",
+        permanent: false,
+      },
     ];
   },
 };
