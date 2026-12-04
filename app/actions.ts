@@ -3,7 +3,9 @@
 import { Resend } from "resend";
 import { z } from "zod";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Created on first send: Resend throws without a key, and the dev server has
+// none, so a module-level client breaks every page that imports this file.
+let resend: Resend | null = null;
 
 // Contact form validation schema
 const contactFormSchema = z.object({
@@ -48,7 +50,7 @@ export async function submitContactForm(data: ContactFormData) {
     }
 
     // Send email using Resend
-    const { data: emailData, error } = await resend.emails.send({
+    const { data: emailData, error } = await (resend ??= new Resend(process.env.RESEND_API_KEY)).emails.send({
       from: "onboarding@resend.dev",
       to: process.env.CONTACT_EMAIL!, // Your email
       subject: `Contact Form: Message from ${validatedData.firstName} ${validatedData.lastName}`,

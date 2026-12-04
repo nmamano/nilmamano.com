@@ -9,6 +9,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import type React from "react";
 import { ReviewLink } from "./components/review-notes";
+import DevLiveReload from "@/components/dev-live-reload";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -97,6 +98,7 @@ export default function RootLayout({
             <LayoutShell>{children}</LayoutShell>
             <Toaster />
             <ReviewLink />
+            {process.env.NODE_ENV !== "production" && <DevLiveReload />}
           </AnalyticsProvider>
         </ThemeProvider>
       </body>
