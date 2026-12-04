@@ -1,7 +1,7 @@
 ---
 title: "The Knight's Tour With Fewest Crossings: Agents Narrow the Gap"
 date: "2026-10-04"
-excerpt: "AI agents narrowed a gap from our 2019 paper: every closed knight's tour needs at least 5n - 597 crossings (tentatively), and some have at most 19n/3 + 142."
+excerpt: "AI agents narrowed a gap from our 2019 paper: every closed knight's tour needs at least 5n - 23 crossings, and some have at most 19n/3 + 142."
 coverImage: "/blog/knights-tour-crossings/cover.png"
 categories: ["research", "ai"]
 ---
@@ -25,7 +25,7 @@ In the [turns post](/blog/knights-tour-turns), I described how a team of AI agen
   width="100%"
 />
 
-- **Lower bound (tentative - not human-reviewed):** For every even `n >= 32`, every closed tour has at least `5n - 597` crossings.
+- **Lower bound (Lean verified):** Every closed tour has at least `5n - 23` crossings.
 - **Upper bound:** There are closed tours with at most `19n/3 + 142` crossings, about `6.33n`, for every even `n >= 96`.
 
 The ratio between the bounds went from about `3` to `19/15`, about `1.27`.
@@ -85,9 +85,9 @@ The paper's lower bound of `4n - O(1)` comes from a case analysis of the moves n
 
 <Callout>
   For every even `n >= 96`, the minimum number of crossings `X(n)` of a closed
-  knight's tour on an `n x n` board satisfies `5n - 597 <= X(n) <= 19n/3 + 142`.
+  knight's tour on an `n x n` board satisfies `5n - 23 <= X(n) <= 19n/3 + 142`.
 
-  The lower bound, which is still tentative, holds for every even `n >= 32`.
+  The lower bound holds for every `n` and is checked in Lean.
 </Callout>
 
 This is what the new tours look like:
@@ -306,12 +306,12 @@ A tour on an `n x n` board has `n^2` moves, so the tiles have a total area of `n
 
 This bound was checked in Lean.
 
-## The 5n lower bound (tentative)
+## The 5n lower bound
 
-<Callout title="Status of this proof">
-  Unlike the `4n` bound, this proof is not checked in Lean. It combines an agent hand-written argument with a computer check of the side strips. The `Verifier` agent, which runs on a different model than the agents that wrote the proof, audited the argument and rebuilt the computer check with its own code.
+<Callout title="Update, December 2026">
+  The lower bound is now `5n - 23`, for every `n`, and it is checked in Lean. An unspecified agent found the idea. The Research Lab agents rebuilt the proof from its summary and checked it in Lean. The [full proof](https://github.com/nmamano/MinCrossingsKnightsTour/blob/master/bounds-2026/gap/x5n23/PROOF.md) is in the repo.
 
-I haven't had time to review this proof myself, and no human has checked it yet. Until then, consider it tentative. If you want to help, I'd appreciate it. It could even be a collaboration opportunity to turn this into a paper. The [full proof](https://github.com/nmamano/MinCrossingsKnightsTour/blob/master/bounds-2026/CROSSINGS_PROOFS.md#b-full-proof-every-tour-has-at-least-5n---597-crossings-including-the-4n---2-tile-bound) is in the repo.
+The explanation below follows the original `5n - 597` proof. The new proof has the same structure, with narrower side strips.
 
 </Callout>
 
@@ -458,6 +458,7 @@ The agents were not working continuously through the entire period.
 - October 2, 8:36 pm to 10:11 pm: Lower bound raised to `4.73n`, `4.74n` and `4.8n`.
 - October 3, 2:50 am: Lower bound raised to `5n`.
 - October 3, 11:40 am: A shorter proof of the lower bound, with a better constant: `5n - 597`.
+- December 3: Lower bound improved to `5n - 23`, for every `n`, and checked in Lean.
 
 ## Conclusions
 
