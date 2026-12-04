@@ -8,6 +8,8 @@ categories: ["isomux", "ai", "swe"]
 
 Browser Use has become a must for agents. I use it to navigate portals and dashboards, order stuff, and much more.
 
+Since I shipped it in mid-September, 25 of my agents have made over 2,600 browser calls on 77 sites, and November alone has 1,890.
+
 Ideally, the agent and you co-steer the same browser. You may need to step in, e.g., to log in or pay. But what if the agent doesn't run on the same machine where you browse?
 
 That was my question when implementing Browser Use in [Isomux](https://isomux.com). Isomux is a "meta-harness" which means that it's a single process that runs many Claude Code, Codex and OpenCode agents side by side. It is typically hosted server-side, like in a VPS or a Cloud provider. Users connect to it with browser clients, which, as we'll see, was part of the challenge.
@@ -41,7 +43,9 @@ Instead, the Isomux server controls the browser with Playwright, and every agent
 
 Agents open a page with `goto`, read it with `snapshot`, `text`, or `screenshot`, and act on it with `click`, `fill`, `press`, and `upload`. When they're done, `close` gives the tab back to the user, leaving the page open.
 
-The main way to read a page is `snapshot`. It returns Playwright's [ARIA snapshot](https://playwright.dev/docs/aria-snapshots), the same page representation Playwright MCP uses: the page's accessibility tree as compact text, like `button "Place order"`. From it, the agent learns what's on the page and which elements it can click or fill, without screenshots or raw HTML.
+The main way to read a page is `snapshot`. It returns Playwright's [ARIA snapshot](https://playwright.dev/docs/aria-snapshots), the same page representation Playwright MCP uses: the page's accessibility tree as compact text, like `button "Place order"`. From it, the agent learns what's on the page and which elements it can click or fill, without screenshots or raw HTML.[^reads]
+
+[^reads]: In my agents' first 2,600 browser calls, they read pages with 427 snapshots and 325 text reads, against only 77 screenshots.
 
 ## Where the browser runs
 
@@ -135,6 +139,45 @@ The client is already in a browser, so theoretically it has all the machinery to
 - [Scramjet](https://github.com/MercuryWorkshop/scramjet), a rewriting proxy: pages loaded and typing worked, but video playback, Amazon and navigation broke. It's also AGPL.
 - Electron webview, like [Orca](https://github.com/stablyai/orca) does. Feels native, but needs a desktop app.
 - Chrome compiled to WebAssembly: nothing usable seems to exist.
+
+## Computer Use
+
+Once I got to the point where most browser tasks were automated, computer use was next.
+
+The setting is the same: the agents live on a server, but I want them to drive my personal devices.
+
+The first thing anyone should do in this scenario is give the agents access to the devices via a VPN (Tailscale) and ssh. Terminal feels native to agents, and they can get a lot of stuff done this way. But that still leaves out apps driven only by UI.
+
+The computer use design is the same as for browser use: a bridge on the user's computer that dials out to the server. For the browser, it's the extension. For Computer Use, it's a small companion program for Windows and Mac. In particular, we don't open any ports on the user's computer, which is good for security.
+
+<BlogImage
+  src="/blog/browser-use/computer.svg"
+  alt="Architecture of Computer Use. On the left, the Isomux server in the cloud: Claude Code, Codex and OpenCode agents call the Computer API (POST /api/agents/:id/computer) with curl. Screenshots go straight into the agent's chat, and the companion works without the extension. On the right, the user's Windows or Mac computer runs the Isomux companion, which asks the user before an agent uses a new app, and Cua Driver, which reads windows as text and acts in the background. Agents can act in an allowed app, marked ON; other apps need the user's OK first. The companion dials out to the server over a WebSocket."
+/>
+
+The bridge uses [Cua Driver](https://github.com/trycua/cua), an open-source driver that reads windows and sends input to them for both Windows and Mac. The bridge pairs with the server, asks for permissions, enforces them, and drives the computer through Cua Driver.
+
+Cua Driver works like this:
+
+- Input goes to the window in the background. The user's pointer and keyboard focus don't move, so the agent and the user can work on the same computer at the same time.
+- It reads a window as its accessibility tree, in text, like the ARIA snapshot does for the browser. In our tests, a tree was 190 to 1,000 tokens, against about 700 to 1,700 for a screenshot. Screenshots and pixel clicks stay as a fallback.
+- On a Mac, it's signed and notarized, so the Accessibility and Screen Recording permissions attach to it, and the companion doesn't need to be signed.
+
+<BlogImage
+  src="/blog/browser-use/computer-tree.png"
+  alt="Left: a screenshot of the Windows Calculator, labeled about 1,400 tokens. Right: the text the agent reads instead, labeled about 1,000 tokens, after it pressed 2 + 3 =: the window's accessibility tree, one numbered line per element, such as Text 'Expression is 2 + 3=', Text 'Display is 5', and Button 'Plus' with its id and the invoke action."
+  width="85%"
+/>
+
+Agents get access per app. The first time an agent uses an app, the computer asks: "Allow until restart", "Always allow", or "Deny".[^deny]
+
+[^deny]: We considered blocking sensitive apps, like terminals, which can run programs and reach every file. But we decided to always let users make the call, and just show a warning instead. 
+
+Some lessons:
+
+- On Windows, built-in apps all show up as the same process, so allowing Calculator also allows Settings. The fix is to read each window's app ID.
+- Cua Driver sends telemetry by default. The companion turns it off before first use.
+- The companion has a lot of states: pairing, permissions, Stop, Unpair, self-updates, crash restarts. A [TLA+](https://en.wikipedia.org/wiki/TLA%2B) model of it found 8 bugs, like a Stop that got lost during an update.
 
 ## Final thoughts
 
