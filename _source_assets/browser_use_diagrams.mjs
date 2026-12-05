@@ -133,7 +133,7 @@ function computer() {
   c.line("M 234 210 L 286 150");
   c.text(240, 168, "curl", { size: 13, fill: arrow, mono: true });
   c.text(44, 360, "Screenshots go straight into the agent's chat.", { size: 14, fill: purple.stroke, opacity: 0.85 });
-  c.text(44, 384, "The companion works without the extension.", { size: 14, fill: purple.stroke, opacity: 0.85 });
+  c.text(44, 384, "The bridge works without the extension.", { size: 14, fill: purple.stroke, opacity: 0.85 });
 
   // The user's computer.
   c.rect(590, 20, 390, 430, blue);
@@ -141,7 +141,7 @@ function computer() {
   c.text(614, 78, "Windows or Mac", { fill: blue.stroke, opacity: 0.78 });
 
   c.rect(614, 100, 342, 96, blue, { fill: "#ffffff", sw: 1.5, rx: 12 });
-  c.text(785, 136, "Isomux companion", { size: 17, weight: 700, fill: blue.stroke, anchor: "middle" });
+  c.text(785, 136, "Isomux bridge", { size: 17, weight: 700, fill: blue.stroke, anchor: "middle" });
   c.text(785, 162, "asks the user before an agent", { size: 13, fill: blue.stroke, anchor: "middle", opacity: 0.85 });
   c.text(785, 179, "uses a new app", { size: 13, fill: blue.stroke, anchor: "middle", opacity: 0.85 });
 
@@ -168,7 +168,7 @@ function computer() {
   c.line("M 466 148 L 610 148", { start: true });
   c.raw(`<rect x="476" y="172" width="104" height="50" rx="9" fill="#ffffff" stroke="${arrow}" stroke-width="1.5"/>`);
   c.text(528, 194, "WebSocket", { size: 14, weight: 700, fill: arrow, anchor: "middle" });
-  c.text(528, 212, "companion dials out", { size: 11, fill: arrow, anchor: "middle" });
+  c.text(528, 212, "bridge dials out", { size: 11, fill: arrow, anchor: "middle" });
 
   return c.svg(W, H);
 }

@@ -23,12 +23,12 @@
 <path d="M 234 210 L 286 150" fill="none" stroke="#4a5568" stroke-width="2" marker-end="url(#arrow)"/>
 <text x="240" y="168" font-size="13" font-weight="500" fill="#4a5568" text-anchor="start" font-family="'JetBrains Mono', ui-monospace, Menlo, monospace">curl</text>
 <text x="44" y="360" font-size="14" font-weight="500" fill="#6b46c1" text-anchor="start" opacity="0.85">Screenshots go straight into the agent's chat.</text>
-<text x="44" y="384" font-size="14" font-weight="500" fill="#6b46c1" text-anchor="start" opacity="0.85">The companion works without the extension.</text>
+<text x="44" y="384" font-size="14" font-weight="500" fill="#6b46c1" text-anchor="start" opacity="0.85">The bridge works without the extension.</text>
 <rect x="590" y="20" width="390" height="430" rx="14" fill="#e7f2ff" stroke="#2b6cb0" stroke-width="2"/>
 <text x="614" y="54" font-size="21" font-weight="700" fill="#2b6cb0" text-anchor="start">User's computer</text>
 <text x="614" y="78" font-size="16" font-weight="500" fill="#2b6cb0" text-anchor="start" opacity="0.78">Windows or Mac</text>
 <rect x="614" y="100" width="342" height="96" rx="12" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
-<text x="785" y="136" font-size="17" font-weight="700" fill="#2b6cb0" text-anchor="middle">Isomux companion</text>
+<text x="785" y="136" font-size="17" font-weight="700" fill="#2b6cb0" text-anchor="middle">Isomux bridge</text>
 <text x="785" y="162" font-size="13" font-weight="500" fill="#2b6cb0" text-anchor="middle" opacity="0.85">asks the user before an agent</text>
 <text x="785" y="179" font-size="13" font-weight="500" fill="#2b6cb0" text-anchor="middle" opacity="0.85">uses a new app</text>
 <rect x="614" y="216" width="342" height="76" rx="12" fill="#ffffff" stroke="#2b6cb0" stroke-width="1.5"/>
@@ -48,5 +48,5 @@
 <path d="M 466 148 L 610 148" fill="none" stroke="#4a5568" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
 <rect x="476" y="172" width="104" height="50" rx="9" fill="#ffffff" stroke="#4a5568" stroke-width="1.5"/>
 <text x="528" y="194" font-size="14" font-weight="700" fill="#4a5568" text-anchor="middle">WebSocket</text>
-<text x="528" y="212" font-size="11" font-weight="500" fill="#4a5568" text-anchor="middle">companion dials out</text>
+<text x="528" y="212" font-size="11" font-weight="500" fill="#4a5568" text-anchor="middle">bridge dials out</text>
 </svg>
