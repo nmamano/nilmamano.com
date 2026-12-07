@@ -14,6 +14,7 @@ import TocElement from "./TableOfContents";
 import { parseCaption } from "./parse-caption";
 import { BlogCarousel } from "./BlogCarousel";
 import { Collapsible } from "./Collapsible";
+import { BlogVideoPlayer } from "./blog-video";
 
 interface BlogImageProps {
   src: string;
@@ -124,12 +125,14 @@ export function BlogVideo({
   src,
   width = "100%",
   centered = true,
-  autoPlay = true,
+  autoPlay = false,
   muted = true,
-  loop = true,
+  loop = false,
   controls = true,
   caption,
 }: BlogVideoProps) {
+  // By default a video waits for a click, plays once and offers a replay.
+  // autoPlay keeps the old looping player.
   return (
     <div
       className="blog-media"
@@ -140,20 +143,24 @@ export function BlogVideo({
         alignItems: centered ? "center" : "flex-start",
       }}
     >
-      <video
-        src={src}
-        style={{
-          width,
-          maxWidth: "100%",
-          height: "auto",
-        }}
-        className="rounded-md"
-        autoPlay={autoPlay}
-        muted={muted}
-        loop={loop}
-        controls={controls}
-        playsInline
-      />
+      {autoPlay ? (
+        <video
+          src={src}
+          style={{
+            width,
+            maxWidth: "100%",
+            height: "auto",
+          }}
+          className="rounded-md"
+          autoPlay
+          muted={muted}
+          loop={loop}
+          controls={controls}
+          playsInline
+        />
+      ) : (
+        <BlogVideoPlayer src={src} width={width} muted={muted} />
+      )}
       {caption && (
         <figcaption
           className="text-base font-medium text-gray-700 dark:text-gray-300"

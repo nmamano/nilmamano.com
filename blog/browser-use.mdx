@@ -1,18 +1,18 @@
 ---
-title: "Browser Use for Cloud Agents: An Implementation Guide"
+title: "Browser and Computer Use for Cloud Agents: An Implementation Guide"
 date: "2026-10-03"
-excerpt: "What we tried for Browser Use with cloud agents, what broke, and the design we kept."
+excerpt: "What we tried for Browser Use and Computer Use with cloud agents, what broke, and the design we kept."
 coverImage: "/blog/browser-use/cover.png"
 categories: ["isomux", "ai", "swe"]
 ---
 
-Browser Use has become a must for agents. I use it to navigate portals and dashboards, order stuff, and much more.
+Browser Use and Computer Use have become a must for agents. I use them to navigate portals and dashboards, order stuff, and much more.
 
 Since I shipped it in mid-September, 25 of my agents have made over 2,600 browser calls on 77 sites, and November alone has 1,890.
 
 Ideally, the agent and you co-steer the same browser. You may need to step in, e.g., to log in or pay. But what if the agent doesn't run on the same machine where you browse?
 
-That was my question when implementing Browser Use in [Isomux](https://isomux.com). Isomux is a "meta-harness" which means that it's a single process that runs many Claude Code, Codex and OpenCode agents side by side. It is typically hosted server-side, like in a VPS or a Cloud provider. Users connect to it with browser clients, which, as we'll see, was part of the challenge.
+That was my question when implementing Browser Use and Computer Use in [Isomux](https://isomux.com). Isomux is a "meta-harness" which means that it's a single process that runs many Claude Code, Codex and OpenCode agents side by side. It is typically hosted server-side, like in a VPS or a Cloud provider. Users connect to it with browser clients, which, as we'll see, was part of the challenge.
 
 In this post, I share what I learned, which applies broadly to **cloud (or any non-local) agents**.
 

@@ -1,165 +1,154 @@
 ---
 title: "The Decision Feed"
 date: "2026-10-30"
-excerpt: "I propose a metric: eDPM, effective Decisions Per Minute."
+excerpt: "A new workflow for multi-agent work that makes decisions and actions the first-class citizens, and agents the implementation detail."
 coverImage: "/blog/decision-feed/cover.png"
 categories: ["isomux", "ai", "swe"]
 ---
 
-The **Decision Feed** is a system that maximizes for what I call **eDPM**: effective Decisions Per Minute.[^eapm]
+If you have a multi-agent setup, think about what you are really doing when you talk to your agents: digging through walls of text to fish out the **decisions** and **actions** that need you.
 
-Think about what you are really doing when you talk to agents: digging through walls of text to fish out the **decisions** you need to make and **actions** you need to take.
+In this post, I propose a system that flips this dynamic and makes **Decisions** and **Actions** the first-class citizens, and agents the implementation detail.
 
-So I propose a system that makes **Decisions** and **Actions** the first-class citizens, and agents the implementation detail.
+I call it the **Decision Feed**: a feed of 'Asks' (Decision and Action Packets) aggregated across all your agent workflows.
 
-The system is a feed of Decision/Action Packets aggregated across all your agent workflows.[^origin]
+The pattern is emerging fast (e.g., [1](https://plannotator.ai/inbox/), [2](https://x.com/geclos/status/2128429035038339506), [3](https://x.com/SavannahFeder/status/2127248015446638967)). This post covers the theory (developed independently by me). My implementation, the [Isomux](https://isomux.com) Inbox, has [its own post](/blog/decision-feed-isomux). In the last 30 days, I answered 1,882 Asks from 42 agents, and 66% of my answers were exactly the agent's pick.[^numbers]
 
-[^origin]: I got here after experimenting with [loop engineering](/blog/loop-engineering).
+[^numbers]: From Nov 5 to Dec 5: 63 Asks a day on average (30% answered from my phone), and 168 on the busiest day. Half got my answer within 24 minutes. 581 carried screenshots or files.
 
 <Toc />
+
+## The workflow
+
+Agents work up to the point where they need you, and then they send you an **Ask**: a decision or action that needs you.
+
+Here's an example from Isomux:
+
+<BlogImage
+  src="/blog/decision-feed/ask-example.png"
+  alt="Two Isomux screenshots, one above the other. Top, labeled 'I ask the agent in chat': my chat message 'can we add some usage stats to the browser use post'. An arrow points down to the bottom one, labeled 'The agent comes back with an Ask in my Inbox': an Ask from nilmamano.com Agent, marked Quick stamp and P2, with the stats (2,616 browser calls by 25 agents on 77 sites since Sep 13) and its proposal to add an intro line and a footnote. Under the text, the options Add both (starred), Intro line only and Skip are bracketed as 'Proposed by the agent, star marks its pick'. Dismiss, Postpone and Rewrite, the reply field, and the Reply, Reply and automate, and Discuss in chat buttons are bracketed as 'Built in, on every Ask'."
+  width="75%"
+/>
+
+All Asks land in one place: the **Decision Feed**. That's where you spend most of your time, since your main role - as an agent manager - is to unblock them.
+
+Every Ask comes with the agent's menu of suggested answers, including their **pick**: a prediction of your call.[^premove] Most of the time, you confirm it with one tap.
+
+[^premove]: Sometimes I call it the "premove", like in chess.
+
+The prediction can also come from a different agent than the one making the Ask, for an independent take.
+
+Your past calls on similar Asks become the **precedent**. When you keep giving the same answer, it should become a **rule**: a standing order in the agent's instructions so the Asks stop reaching you.
+
+A rule can also be partial: the agent decides when it's confident enough, and asks you otherwise. Irreversible decisions, like cutting a release, stay with you.
+
+Over time, decisions move from you to the agents. 
 
 ## eDPM
 
 Some people track how productive their agentic workflow is by counting PRs. But you know [Goodhart's law](https://en.wikipedia.org/wiki/Goodhart%27s_law): "when a measure becomes a target, it ceases to be a good measure".
 
-Agents always find something to polish: feature PRs generate clean-up PRs, and even clean-up PRs generate clean-up PRs.
+Counting PRs fails because agents always find something to polish: even clean-up PRs generate clean-up PRs.
 
-That's why I propose the eDPM metric.
+That's why I propose the eDPM metric: effective Decisions Per Minute.[^eapm]
 
 [^eapm]: The term is based on eAPM (effective Actions Per Minute) in competitive videogames like StarCraft. eAPM counts only the actions that do something, not spam clicks.
 
 An "effective decision" is one that requires my judgement. One where two reasonable humans could disagree, and that disagreement would have a meaningful downstream impact. In practice, it's one where my agents can't predict what I want.
 
-eDPM is the thing to optimize for. Not PRs or tokens used.
+eDPM is the thing to optimize for. Not PRs or tokens used (i.e., "tokenmaxxing").
 
-## The EDA framework
-
-Loop engineering reminds me of event-driven architectures (EDA):
-
-- **Events:** past facts, like "task filed", "merged at sha X", or "I decided go, P1".
-- **Policies:** rules like "whenever event X happens, decide, and then take action Y".
-- **Actions:** something that results in new events.
-
-<BlogImage
-  src="/blog/decision-feed/eda-loop.svg"
-  alt="The EDA loop as three boxes. Event (a past fact, such as 'task filed', 'merged at sha X' or 'I decided go, P1') points to Policy (whenever event X happens, decide), which holds a Decider slot that can be code, an agent or a human. Policy points to Action (take action Y), which holds an Actor slot that can be code, an agent or a human. An arrow labeled 'results in new events' goes from Action back to Event."
-/>
-
-Workflows like the SDLC (Software Development Life Cycle) can be seen as a chain of policies.
-
-Every policy that holds a choice has a **Decider**, and every action has an **Actor**. Both are pluggable: code, an agent, or the human. A decider can also be a mix: the agent decides above a confidence threshold the human sets, else the human does.
-
-Every policy starts with the human as the decider. Over time, they can be handed off to an agent or codified as code. Irreversible decisions, like cutting a release, stay with the human.
-
-All the decisions that need the human land in a single queue: the **Decision Feed**. So do the actions only the human can take.
-
-The idea is that humans will sit at the Decision Feed throughout their entire work time, making decisions and taking actions.
-
-Every decision should come with a **Premove** (an agent that predicts and prefills your call) based on **Precedent** (your calls on prior similar situations). Track how often the Premove is right: as trust is earned, the decider can be switched to the agent making the premoves.
-
-[^slide-mode]: This principle started as [slide mode](/blog/agent-ui#19-experiment-slide-mode), a failed experiment from a few months ago. The premise was that agents yap too much and users tune out, so slide mode forced the agent to design a single slide for each turn. It didn't work because it added delay to each turn, but the Inbox is asynchronous, so it's not an issue.
+Gerard Clos puts it this way: "you are the bottleneck, because you can only make so many decisions per minute."
 
 [^per-project]: In practice, each project gets its own Premove agent, so no single agent needs context about every project.
 
-## What about actions?
+### What about actions?
 
-People emphasize actions (like merging a PR), but once the necessary decisions are made, actions are mostly process to automate. 90% of actions agents can already do; 9% are "meat proxy" actions you wish they could (2FA, sudo, payments, captcha, etc.). The remaining 1% are things you actually want to do (like writing this post :).
+eDPM focuses on decisions because agents can already do most actions. What's left are "meat proxy" actions: sign-ins, 2FA, sudo, payments, captchas.[^want]
+
+[^want]: There are also actions you *want* to do (like writing this post :), in which case the Decision Feed can work as a reminder to do it.
+
+For those, the agent should bring the action into the Ask as much as possible.
+
+For example:
+
+- If it needs you to run a sudo command, you should be able to type the sudo password directly inside the Ask (without the agent seeing it).
+- If it needs an API token, it should offer you the exact link to go to create it, and a field where you can paste it (also without the agent seeing it).
 
 ## What about agents?
 
 As mentioned, we interact with agents mostly to get to the decisions and actions that need us.
 
-So, agents (harnesses, [meta-harnesses](/blog/isomux), agent orchestration, agent swarms, all that) are the how; the mechanism. They are low-level implementation details. The EDA framework is a layer of abstraction above. Agent swarms may go away tomorrow; the implementation changes, but the framework stays.
+So agents are the implementation detail: harnesses, [meta-harnesses](/blog/isomux), orchestration, swarms, all of it. The Decision Feed sits one layer above. Agent swarms may go away tomorrow; the implementation will change, but the Decision Feed stays.
 
-Chatting with an agent is still the best way to _start_ things: an idea, a task, a new workflow. But once things are running, what you need from agents is mostly decisions and actions, and those don't need a chat.
+Chatting with an agent is still the best way to _start_ things. But once things are running, you can steer them from the Decision Feed.
 
-## What's new about all this?
+## Design principles
 
-EDA is textbook stuff, but my angle here is optimizing for eDPM. Some ideas:
+### 1. Optimizing for ease of choice with flexible Asks
 
-### 1. Optimizing for Ease of Decision with flexible Decision Packets
+The key to optimize eDPM is **ease of choice.** We want the agent to chew the Ask for us as much as possible, like a mama bird.
+
+The Ask format must be flexible to let the agent optimize for ease of choice. It should be able to add things like:[^slide-mode]
+
+- suggested answers, with the agent's pick starred (one tap sends it) and/or confidence scores
+- a smart diff
+- annotated screenshots, videos and charts
+- a working demo
+- an adversarial recommendation from an independent agent[^iterate]
+- built-in answers on every Ask, like Dismiss, Postpone, and Rewrite
+- an Undo before the answer goes out
+
+[^iterate]: For visual tasks, one way to iterate on them without ever reaching for chat is to offer a few alternatives in the Ask. If one is what you want, you pick it. If not, you pick the closest one, and the Ask comes back with a few variations of that pick. You keep narrowing it down until you get what you want.
+
+[^slide-mode]: This idea originated in the [slide-mode experiment](/blog/agent-ui#19-experiment-slide-mode). The premise was that agent chats have an issue where agents yap too much and users tune out; slide mode forced the agent to design a single slide for each turn, using colors and structure to make it easier to parse the important bits. It didn't work because the added delay to each turn sucked; but the Decision Feed is asynchronous, so it's not an issue.
 
 Take the example of merging a PR.
 
-- **Bad:** you go to GitHub, look at the PR, decide, and message your agent to ask it to merge it.
-- **Good:** your agents bring the PR to your [loop engineering](/blog/loop-engineering) app and prepare a decision packet for you.
-- **Better:** your agents also predict your decision and nitpicks; you just press enter.
-- **Token-maxxing:** your agents preemptively build the PR in a worktree and show you a decision packet with before/after screenshots and videos, as well as takeaways from the implementation; an independent agent predicts your call.
-
-The idea of decision packet is central. Every decision brought to you must be optimized for ease of choice,[^slide-mode] and the decision packet format must be very flexible to let the agent optimize for that. It could contain
-
-- a smart diff,
-- screenshots with red frames around the important part,
-- a working demo,
-- a forecast,
-- a chart,
-- etc.
-
-Every decision packet comes with an adversarial recommendation, confidence score, copy edit suggestions to match your voice, etc. Picture a mama bird chewing the food for her baby.
-
-One pattern: the decision packet offers a few alternatives. If one is what you want, you pick it. If not, you pick the closest one, and the packet comes back with a few variations of it. You keep narrowing down until you get what you want, without typing anything.
+- **Bad:** you go to GitHub, look at the PR, decide, and message the agent to merge it.
+- **Good:** the agent brings the PR to your Decision Feed; you stay there.
+- **Better:** the agent also predicts your decision and nitpicks; you just press enter.
+- **Token-maxxing:** the agent preemptively builds the PR in a worktree and shows you an Ask with before/after screenshots and videos, as well as takeaways from the implementation; an independent agent predicts your call.
 
 Of course none of this is hard-coded; you constantly vibe-refine every aspect of the system.
 
-### 2. The black hole effect
+### 2. The single Decision Feed architecture
 
-You might start with a single workflow, like pushing PRs for one project.
+People using agents to automate the software development lifecycle (SDLC) often have various human gates, like triage at the top and sign-off at the end, and a different workflow per project.
 
-But you don't want to manage a loop app per project, so you add all your projects as inputs (Events) to your Decision Feed.[^per-project] Then you realize: why am I making decisions anywhere else, if this has the best eDPM? So it progressively eats every event source in your life. Your email. Your bills. Your online shopping. Your group chats. Your whole life falls into the Decision Feed, like a black hole gobbling everything up.
-
-<BlogImage
-  src="/blog/decision-feed/black-hole.svg"
-  alt="A gravity well drawn as a funnel-shaped grid, with the Decision Feed as a dark hole at the bottom. Event sources slide down toward it: Project A and Project B are deepest, near the hole; Email and Bills are partway down; Online shopping and Group chats are at the rim."
-/>
-
-### 3. The single Decision Feed architecture
-
-Most people doing loop engineering have various human gates along the SDLC (maybe triage at the top and sign-off at the end), or different workflows per project.
-
-There's no point for you the human to be jumping between different queues. It's all decisions at the end of the day. Bring them all to a single queue (with flexible decision packets), so that the system can scale to unlimited events and actions.
+I argue that there's no point in jumping between different places - it's all decisions at the end of the day. So, bring them all to the Decision Feed, and make the Asks flexible so they can serve any purpose. Then, your system can scale to any number of projects.[^per-project]
 
 <BlogImage
   src="/blog/decision-feed/single-decision-feed.svg"
   alt="Two projects, each a pipeline Filed, Triage, Work, Merge, Sign-off, Push, where Triage and Sign-off are human gates. Before: 4 human gates, with a You circle next to the Triage and Sign-off of each project. After: 1 Decision Feed: the Triage and Sign-off of both projects point to one Decision Feed (every decision, one queue), with a single You next to it."
 />
 
-## Isomux Implementation
+### 3. The black hole effect
 
-I first built a [loop engineering app](/blog/loop-engineering) specific to Isomux development ([GitHub](https://github.com/nmamano/isomux-loop)). Then, I built a separate generic Decision Feed app ([GitHub](https://github.com/nmamano/antifeed)), based on this write-up.
-
-But then I realized that the Isomux Inbox feature is a better fit (for someone who already spends all day in Isomux).
-
-In Isomux, when an agent needs you, it opens an **ask**: a card in your Inbox with the question, the options, and a reply box. Asks from every agent, in every room, land in the same Inbox, and they stay there until you answer.
+Once all your projects share one feed, you realize: why am I making decisions anywhere else, if this has the best eDPM? So the Decision Feed progressively eats every decision in your life. Email replies, chat follow-ups, online shopping choices... all can be routed through it. It's like a decision black hole.
 
 <BlogImage
-  src="/blog/decision-feed/inbox-asks.png"
-  alt="The Isomux Inbox, Asks tab, with filters for room, priority and member, and sort controls. Four open asks: an Isomux Curator triage ask with go starred, the Curator and Consult's reason, effort and the case against; an Isomux Sign-off Scout ask with a red/green diff of one copy change, a Before/After image, and Approve starred; an Isomux Worker 2 design question with its pick starred; and a Wall Game Curator triage ask with backlog starred. Each ask shows a priority (P2 to P4) and Reply, Dismiss, Not now, Discuss in chat and Simplify buttons. The content is from a test office."
+  src="/blog/decision-feed/black-hole.svg"
+  alt="A gravity well drawn as a funnel-shaped grid, with the Decision Feed as a dark hole at the bottom. Sources slide down toward it: Project A and Project B are deepest, near the hole; Email and Bills are partway down; Online shopping and Group chats are at the rim."
 />
 
-The Inbox can be turned into the Decision (and Action) Feed.
+### 4. Turning answers into rules
 
-Each ask carries a decision packet:
+When you keep giving the same answer to similar Asks, the Decision Feed should offer to turn it into a rule, right from the Ask: you say which Asks count as similar and how to decide them, and the agent adds the rule to its own instructions.
 
-- agent-provided options, with the agent's pick marked,
-- images and videos,
-- red/green diffs,
-- filters and sorts by room, priority, and age,
-- a Simplify button for when an ask is unclear,
-- an Undo before my answer is sent.
+That's decisions moving from you to the agent, one rule at a time.
 
-Apps can open asks too.
-
-### Project crews
+## Case study: the SDLC
 
 A coding project can join as an [agent crew](/blog/isomux-crews#agent-crews), effectively absorbing [loop engineering](/blog/loop-engineering) into the Decision Feed:[^crews-live]
 
 - **PM:** my point of contact, with the final say on process. If I bring an idea to the PM, it files it as a task. A small [app](/blog/personal-app-store) watches the task board and wakes the Curator agent when there are new tasks.
 - **Comms:** collects tasks from every outside channel: GitHub issues and PRs, the Discord server, the landing-page chatbot, and the support inbox. A webhook wakes it for each new item. It adds the item to an open task on the same topic (without personal data), or files a new task. It never replies to anyone outside.
-- **Curator:** opens one triage ask per new task.
-- **Consult:** the Premove. It predicts my call from my past answers. The Curator asks it for the prediction before creating the ask.
+- **Curator:** opens one triage Ask per new task.
+- **Consult:** the Premove. It predicts my call from my past answers. The Curator asks it for the prediction before creating the Ask.
 - **Worker and reviewer pairs:** they implement the triaged tasks, in a worktree. Can be multiple pairs at once.
-- **Sign-off Scout:** opens one Approve or Revert ask per merged task.
-- **Main:** the only agent that writes to main. It brings pushes as asks.
+- **Sign-off Scout:** opens one Approve or Revert Ask per merged task.
+- **Main:** the only agent that writes to main. It brings pushes as Asks.
 
 For example, here's the crew for Isomux itself. I have an equivalent one for wallgame.io.
 
@@ -170,11 +159,11 @@ For example, here's the crew for Isomux itself. I have an equivalent one for wal
 
 The crew agents auto-handoff their context at around 350k tokens used, so their context is made of past calls. After a handoff, they can pull past decisions from their own conversation history.[^ask-log]
 
-[^ask-log]: Isomux logs every ask, so past calls can be analyzed for accuracy.
+[^ask-log]: Isomux logs every Ask, so past calls can be analyzed for accuracy. That's where the numbers in the intro come from.
 
 [^crews-live]: As of Oct 31, Isomux and Wall Game run this way.
 
-## What are the problems with this framework?
+## Open problems
 
 There are some quirks I'm still trying to work out:
 
@@ -194,3 +183,7 @@ I predict a shift toward:
 - automating more actions ([browser use](/blog/browser-use), computer use)
 
 Once everything is integrated into the Decision Feed, all decisions are predicted correctly, and all actions are automated, labor ends for good.
+
+## Implementation
+
+I implemented the Decision Feed in Isomux. See [Implementing the Decision Feed in Isomux](/blog/decision-feed-isomux).

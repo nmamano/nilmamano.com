@@ -1,5 +1,5 @@
 #!/bin/sh
-# Renders the cover for the "Browser Use Implementation Guide" blog post.
+# Renders the cover for the "Browser and Computer Use for Cloud Agents" blog post.
 # Run from the repo root: sh _source_assets/browser_use_cover.sh
 set -e
 mkdir -p public/blog/browser-use
