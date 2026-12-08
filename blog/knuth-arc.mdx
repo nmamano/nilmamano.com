@@ -1,0 +1,165 @@
+---
+title: "The Knuth Arc"
+date: "2026-12-08"
+excerpt: "From a tea-time riddle to The Art of Computer Programming."
+coverImage: "/blog/knuth-arc/handing-page.jpg"
+categories: ["research", "personal"]
+---
+
+The _knight's tour arc_, or the _Knuth arc_, is an ongoing storyline spanning almost a decade. Here's a recap of how a riddle I came up with ended up in _The Art of Computer Programming_.
+
+<Toc />
+
+## 2018
+
+The [research group](https://ics.uci.edu/~theory/) where I did my PhD had a fun tradition: every Wednesday afternoon, we'd have a "tea time", where someone would propose a math riddle, and we'd try to solve it as a group while drinking tea and eating cookies.
+
+<BlogImage
+  src="/blog/knuth-arc/tea-time.jpg"
+  alt="Tea time at UCI: PhD students around a meeting table with mugs, a wooden chessboard and a pile of metal puzzle pieces, while one of them moves a piece on the board. Math is scribbled on the whiteboard behind them."
+  width="50%"
+/>
+
+Our group does research on graph drawing, and one of its central questions is how to draw a graph with as few edge crossings as possible. So, I proposed: look at a knight's tour on an 8x8 chessboard as a graph drawing, where the squares are nodes and the knight moves are edges. Which tour has the fewest crossings?
+
+The other PhD students who came to tea time that week kept working on it with me. We never found the optimal 8x8 tour. Instead, we generalized the problem to `n x n` boards, and to minimizing turns as well as crossings. I talked about our research in [Lifecycle of a CS research paper](/blog/knights-tour).
+
+---
+
+In September, my co-author [Martha](https://scholar.google.com/citations?user=Frjkdm8AAAAJ) presented our results as a poster at Graph Drawing 2018, in my hometown of Barcelona. That poster still hangs in the UCI office.
+
+## 2020
+
+The paper, [Taming the Knight's Tour: Minimizing Turns and Crossings](https://arxiv.org/abs/1904.02824), got accepted to [FUN 2020](https://sites.google.com/view/fun2020/acceptedpapers) (Fun with Algorithms). It ended up being my only publication without any professor involved!
+
+## 2021
+
+We got invited to submit a journal version to a special issue of _Theoretical Computer Science_. Before we sent the final version, I received the most random (and delightful) of emails: a student from a class I TA'd, Parker Williams, sent me an improvement out of nowhere. We had never discussed collaborating on this.
+
+He improved our upper bounds from `~9.5n` to `~9.25n` for turns and from `~13n` to `~12n` for crossings. We added his results to the final journal version, and added him as a co-author. It came out in January 2022.
+
+## 2025
+
+I learned that Donald Knuth's Christmas Lecture was called ["Adventures with Knight's Tours"](https://www.youtube.com/watch?v=MKiRte-tnMY).
+
+<BlogImage
+  src="/blog/knuth-arc/lecture-flyer.jpg"
+  alt="Flyer for Knuth's 29th Annual Christmas Lecture, 'Adventures with Knight's Tours', in the NVIDIA Auditorium at 6pm, with the note 'Notice nonstandard time'."
+  width="40%"
+/>
+
+It turns out the only person who is a bigger knight's tour nerd than me is Donald Knuth!
+
+The abstract mentioned "minimizing oblique-angle moves", which is almost the same as minimizing turns. I thought if he knew about our research, maybe he'd bring it up in the lecture, which would be an incredible honor.
+
+The problem was that he doesn't use email. So I wrote him a letter, in LaTeX, of course.
+
+<BlogImage
+  src="/posts/going-to-knuths-xmas-lecture-today-this-5002332/1996732529895002332-G7XQomqaoAA9ia1.jpg"
+  alt="Page 1 of the letter to Knuth, dated November 17, 2025: it introduces our work on minimizing non-straight-angle moves, says our construction is provably within 55% of the minimum for large boards, and shows one of our tours with few turns."
+  width="60%"
+/>
+
+<BlogImage
+  src="/posts/going-to-knuths-xmas-lecture-today-this-5002332/1996732529895002332-G7XQvVUaYAASbsQ.png"
+  alt="Page 2 of the letter to Knuth: two more of our tours, a colorful square one and a dense black-and-white rectangular one, then a closing note pointing to our paper on arXiv, and my signature, Nil Mamano, Stanford, CA."
+  width="60%"
+/>
+
+Even mail was not guaranteed. He [checks his mail every 6 months](https://www-cs-faculty.stanford.edu/~knuth/email.html), so there was a 9.3% chance he'd see it before the lecture. So, I showed up to the lecture with a copy.
+
+---
+
+He opened the lecture by saying he was interested in knight's tours because it's a left-brain / right-brain thing: mathematically rich, but also visually beautiful. In the lecture, he talked about both minimizing turns and minimizing crossings. The main difference is that he was after the optimal tours on 8x8 boards, whereas we found a general construction that is provably close to optimal for any board size.
+
+Among the over 13 trillion knight's tours on an 8x8 board, he found the ones with the fewest turns and crossings using clever pruning techniques, solving my original tea-time problem.
+
+Here's the one with the fewest turns:
+
+<BlogImage
+  src="/blog/knights-tour/knuths_tour.png"
+  alt="Knuth's 8x8 knight's tour with the fewest turns, from his 2025 Christmas Lecture."
+  width="50%"
+/>
+
+I lined up after the lecture and showed him the letter in person. He said the tour looked gorgeous and asked me to explain the logic behind the colors.
+
+<BlogImage
+  src="/blog/knuth-arc/knuth-reading-letter.jpg"
+  alt="After the 2025 lecture, I stand next to Knuth while he sits at the lectern with my letter on the desk in front of him."
+  width="50%"
+/>
+
+He asked, "Are you a student here? Or, what's your day job?" I said, "I was a software engineer, but I quit to write a book about algorithms." I've never felt more impostor syndrome.
+
+---
+
+On Dec 26, I got an email from Knuth asking for my full name, for the index of TAOCP. He was citing our paper.
+
+<BlogImage
+  src="/blog/knuth-arc/knuth-email.png"
+  alt="Email from Knuth titled 'fullname query from Prof Knuth': to give the illusion of completeness in the indexes to The Art of Computer Programming, he lists the full name of every person whose work is cited, and asks for all of my names."
+  width="60%"
+/>
+
+Our open problem on crossings became **Exercise 7.2.2.4-161** in **pre-fascicle 8A**.
+
+## 2026
+
+Five years after Parker, it happened again. Shisheng Li, a student at USTC, found our open problem in TAOCP and emailed us with an improvement to our crossings upper bound, from `12n` to `11.5n`.
+
+---
+
+That got me back into the problem. I handed it off to an agent swarm in [Isomux](/blog/isomux), and the swarm became obsessed with it and made great progress in a matter of days.
+
+They essentially closed the gap for turns and got close for crossings:
+
+<BlogImage
+  src="/blog/knights-tour-turns/progress_turns.png"
+  alt="Timeline of the best known bounds on turns: 6n and 9.5n in the paper (April 2019), 9.25n by Parker Williams (January 2022), and then, on October 1, 2026, the agent team's lower bound of 8n and upper bounds of 9.25n, 8.5n and finally 8n, which closed the gap."
+  width="100%"
+/>
+  
+<BlogImage
+  src="/blog/knights-tour-crossings/progress_crossings.png"
+  alt="Timeline of the best known bounds on crossings: 4n and 13n in the paper, 12n by Parker Williams, 11.5n by Shisheng Li, and then, in October 2026, the agent team's upper bounds of 9n, 7.15n and 6.33n, and a lower bound raised step by step to 5n."
+  width="100%"
+/>
+
+Details in [the turns post](/blog/knights-tour-turns) and [the crossings post](/blog/knights-tour-crossings).
+
+---
+
+This year, Knuth's Christmas Lecture was about Claude. I traveled across states to attend, and prepared a one-pager with the new results.
+
+<BlogImage
+  src="/blog/knuth-arc/letter2-page1.jpg"
+  alt="The one-pager, page 1: a 96x96 tour with 720 crossings, from a construction with at most 19n/3 + 142 crossings for even n of at least 96, and the line 'Every closed tour has at least 5n - 23 crossings (Lean verified)'."
+  width="60%"
+/>
+
+<BlogImage
+  src="/blog/knuth-arc/letter2-page2.jpg"
+  alt="The one-pager, page 2: a 48x48 tour with 370 turns, from a construction with exactly 8n - 14 turns for even n of at least 48, and the line 'Every closed tour has at least 8n - 28 turns when n is at least 20 (Lean verified)'."
+  width="60%"
+/>
+
+---
+
+On the day of the lecture, I had lunch with █████ from █████. By the end of lunch, my one-pager was out of date: █████'s unreleased models had moved the Lean-verified lower bound for crossings from `4n - 2` to `5n - 23`.
+
+I rushed to a FedEx to print a new one (the version above is the final one), and made it to the lecture just in time.
+
+In the lecture, he talked about how a few dedicated individuals used Claude to go through TAOCP page by page, sending him thousands of small corrections or improvements. Chief among them: Shisheng Li. The video is still being edited, but it will appear at [online.stanford.edu/donald-e-knuth-lectures](https://online.stanford.edu/donald-e-knuth-lectures).
+
+After the lecture, I handed him the new page. He said something like, "Oh, you're the guy from last year? Now I'll have to find time to get back into knight's tours."
+
+<BlogImage
+  src="/blog/knuth-arc/handing-page.jpg"
+  alt="Donald Knuth, seated, reads the one-pager with a 96x96 knight's tour while I lean in next to him after his 2026 Christmas Lecture."
+  width="50%"
+/>
+
+## 2027
+
+The arc is not finished! In 2027, I expect AI to be able to fully close the remaining gaps.
