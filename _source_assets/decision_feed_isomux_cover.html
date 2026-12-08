@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #06080f; }
+  #card {
+    width: 1200px; height: 630px; position: relative; overflow: hidden;
+    font-family: Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 620px at 84% 50%, #1d2a3f 0%, rgba(29,42,63,0) 68%),
+      linear-gradient(140deg, #0a1120 0%, #070c17 52%, #05080f 100%);
+  }
+  #card::before {
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(120,160,230,.055) 0 1px, transparent 1px 84px),
+      repeating-linear-gradient(-45deg, rgba(120,160,230,.055) 0 1px, transparent 1px 84px);
+  }
+  .left { position: absolute; left: 78px; top: 150px; }
+  .title { font-size: 62px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; color: #ffffff; }
+  .title .accent { color: #88c0d0; }
+  .rule { width: 92px; height: 5px; border-radius: 3px; background: #d08770; margin-top: 34px; }
+  .sub { margin-top: 26px; font-size: 24px; font-weight: 500; color: #93a4c2; letter-spacing: -.2px; }
+  .cards { position: absolute; right: 52px; top: 0; width: 540px; height: 630px; }
+  .cards img { position: absolute; width: 540px; border-radius: 12px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); }
+  .back { top: 96px; left: 22px; width: 500px !important; opacity: .55; filter: blur(.4px); }
+  .front { top: 270px; left: 0; }
+  .cursor { position: absolute; width: 34px; left: 196px; top: 470px; }
+</style>
+</head>
+<body>
+<div id="card">
+  <div class="left">
+    <div class="title">Implementing the<br/><span class="accent">Decision Feed</span><br/>in Isomux</div>
+    <div class="rule"></div>
+    <div class="sub">One Inbox for every agent's Asks</div>
+  </div>
+  <div class="cards">
+    <img class="back" src="decision_feed_isomux_cover_page.png" />
+    <img class="front" src="decision_feed_isomux_cover_pick.png" />
+  </div>
+</div>
+</body>
+</html>
