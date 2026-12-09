@@ -15,6 +15,7 @@ import { parseCaption } from "./parse-caption";
 import { BlogCarousel } from "./BlogCarousel";
 import { Collapsible } from "./Collapsible";
 import { BlogVideoPlayer } from "./blog-video";
+import { publicAssetUrl } from "@/app/lib/site-url";
 
 interface BlogImageProps {
   src: string;
@@ -69,7 +70,7 @@ export function BlogImage({
       {isGif ? (
         // Use unoptimized for GIFs to preserve animation
         <NextImage
-          src={src}
+          src={publicAssetUrl(src)}
           alt={alt}
           width={numericWidth || 1000} // Default size, will be constrained by CSS
           height={numericWidth ? numericWidth * 0.75 : 750} // Approximate aspect ratio
@@ -84,7 +85,7 @@ export function BlogImage({
       ) : (
         // Regular image
         <img
-          src={src}
+          src={publicAssetUrl(src)}
           alt={alt}
           style={{
             width,

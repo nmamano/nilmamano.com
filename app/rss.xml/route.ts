@@ -1,5 +1,6 @@
 import { getAllPosts } from "../lib/blog";
 import { NextResponse } from "next/server";
+import { postHtml } from "../lib/feed-html";
 
 export const dynamic = "force-static";
 const siteUrl = "https://nilmamano.com";
@@ -48,12 +49,13 @@ export async function GET() {
       <guid>${postUrl}</guid>
       <pubDate>${formatRssDate(post.date)}</pubDate>
       <description><![CDATA[${description}]]></description>
+      <content:encoded><![CDATA[${escapeCdata(postHtml(post.slug, post.content))}]]></content:encoded>
     </item>`;
     })
     .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Nil Pointers</title>
     <link>${siteUrl}</link>

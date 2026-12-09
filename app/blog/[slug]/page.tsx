@@ -49,6 +49,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt || `${post.title} - Nil Mamano's blog`,
+    alternates: { canonical: `https://nilmamano.com/blog/${post.slug}` },
     openGraph: {
       title: post.title,
       description: post.excerpt || `${post.title} - Nil Mamano's blog`,

@@ -1,0 +1,62 @@
+// Run: bun test app/lib
+import { describe, expect, test } from "bun:test";
+import { postHtml } from "./feed-html";
+import { getAllPosts } from "./blog";
+
+describe("feed HTML", () => {
+  test("site components become plain HTML with absolute URLs", () => {
+    const html = postHtml(
+      "demo",
+      [
+        "<Toc />",
+        "",
+        "Intro with [a link](/blog/other), [a relative one](./sibling) and [an anchor](#part-2).[^1]",
+        "",
+        '<BlogImage src="/blog/demo/a.png" alt="A chart" caption="**Figure 1.** See [this](/papers)." />',
+        "",
+        '<BlogCarousel images={[{ src: "/blog/demo/b.png", alt: "B" }, { src: "/blog/demo/c.png", alt: "C", caption: "Third" }]} />',
+        "",
+        '<Callout title="Note">Text in a callout.</Callout>',
+        "",
+        '<Problem number={3} title="Two Sum" link="https://bctci.co/x" />',
+        "",
+        '<DemoEmbed src="https://isomux.com/demo?embed" href="https://isomux.com/demo" title="Isomux" />',
+        "",
+        "```python",
+        "def f(x):",
+        "    return x < 2 and ']]>'",
+        "```",
+        "",
+        "{/* a comment */}",
+        "",
+        "[^1]: The footnote.",
+      ].join("\n")
+    );
+    expect(html).not.toContain("Toc");
+    expect(html).not.toContain("a comment");
+    expect(html).toContain('<a href="https://nilmamano.com/blog/other">a link</a>');
+    expect(html).toContain('href="https://nilmamano.com/blog/sibling"');
+    expect(html).toContain('href="https://nilmamano.com/blog/demo#part-2"');
+    expect(html).toContain('<img src="https://nilmamano.com/blog/demo/a.png" alt="A chart">');
+    expect(html).toContain('<figcaption><strong>Figure 1.</strong> See <a href="https://nilmamano.com/papers">this</a>.</figcaption>');
+    expect(html).toContain('<img src="https://nilmamano.com/blog/demo/c.png" alt="C"><figcaption>Third</figcaption>');
+    expect(html).toContain("<blockquote><p><strong>Note</strong></p>");
+    expect(html).toContain("<h4>Problem 3: Two Sum</h4>");
+    expect(html).toContain('<a href="https://isomux.com/demo">Try the demo: Isomux</a>');
+    expect(html).toContain('<pre><code class="language-python">def f(x):\n    return x &#x3C; 2 and \']]>\'\n</code></pre>');
+    expect(html).toContain('href="https://nilmamano.com/blog/demo#user-content-fn-1"');
+    expect(html).not.toMatch(/<[A-Z]/);
+  });
+
+  test("every post renders, with no relative URL and no leftover component tag", () => {
+    const posts = getAllPosts();
+    expect(posts.length).toBeGreaterThan(10);
+    for (const post of posts) {
+      const html = postHtml(post.slug, post.content);
+      expect(html.length).toBeGreaterThan(100);
+      const relative = [...html.matchAll(/(?:href|src)="(?!https?:|mailto:)([^"]*)"/g)].map((m) => m[1]);
+      expect({ slug: post.slug, relative }).toEqual({ slug: post.slug, relative: [] });
+      expect({ slug: post.slug, tag: html.match(/<[A-Z][A-Za-z]*[\s/>]/)?.[0] ?? null }).toEqual({ slug: post.slug, tag: null });
+    }
+  });
+});

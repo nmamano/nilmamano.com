@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { parseCaption } from "./parse-caption";
+import { publicAssetUrl } from "@/app/lib/site-url";
 
 // The arrows live under the stage, not on top of it: floating them over the
 // image covered the part of the screenshot the caption was pointing at.
@@ -84,7 +85,7 @@ export function BlogCarousel({
           // first pass, and so the browser has already decoded the next one.
           <img
             key={image.src}
-            src={image.src}
+            src={publicAssetUrl(image.src)}
             alt={image.alt}
             aria-hidden={i === index ? undefined : true}
             className="absolute max-h-full max-w-full rounded-md object-contain p-2"
