@@ -23,7 +23,8 @@ export type ChatRequest = {
 };
 
 // Returns 0 when the request may go ahead, or the seconds to wait.
-export function createLimiter(now = Date.now) {
+// The comments API (comments-api.ts) uses its own limits.
+export function createLimiter(now = Date.now, perMinute = PER_MINUTE, perHour = PER_HOUR) {
   const hits = new Map<string, number[]>();
   return (ip: string): number => {
     const time = now();
@@ -31,8 +32,8 @@ export function createLimiter(now = Date.now) {
     for (const [key, times] of hits) if (times.at(-1)! <= time - HOUR) hits.delete(key);
     const times = (hits.get(ip) ?? []).filter((t) => t > time - HOUR);
     const minute = times.filter((t) => t > time - MINUTE);
-    if (minute.length >= PER_MINUTE) return Math.max(1, Math.ceil((minute[0] + MINUTE - time) / 1000));
-    if (times.length >= PER_HOUR) return Math.max(1, Math.ceil((times[0] + HOUR - time) / 1000));
+    if (minute.length >= perMinute) return Math.max(1, Math.ceil((minute[0] + MINUTE - time) / 1000));
+    if (times.length >= perHour) return Math.max(1, Math.ceil((times[0] + HOUR - time) / 1000));
     // Bound memory without evicting active visitors and resetting their limits.
     if (!hits.has(ip) && hits.size >= MAX_TRACKED) return 60;
     hits.set(ip, [...times, time]);
@@ -44,8 +45,9 @@ export function createLimiter(now = Date.now) {
 export const clientIp = (req: Request) =>
   req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
-async function readBody(req: Request): Promise<unknown> {
-  if (Number(req.headers.get("content-length")) > MAX_BODY_BYTES) throw new RangeError();
+// Throws RangeError when the body is larger than maxBytes, SyntaxError when it is not JSON.
+export async function readBody(req: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
+  if (Number(req.headers.get("content-length")) > maxBytes) throw new RangeError();
   if (!req.body) throw new SyntaxError();
   const reader = req.body.getReader();
   const decoder = new TextDecoder();
@@ -56,7 +58,7 @@ async function readBody(req: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > MAX_BODY_BYTES) {
+      if (bytes > maxBytes) {
         await reader.cancel();
         throw new RangeError();
       }

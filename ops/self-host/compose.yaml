@@ -28,7 +28,8 @@ services:
     <<: *hardening
     image: ${NM_SITE_IMAGE:?set in release.env}
     # ANTHROPIC_API_KEY, DISCORD_WEBHOOK_URL, RESEND_API_KEY, CONTACT_EMAIL, SENDER_API_KEY,
-    # SENDER_GROUP_ID (root-only, 0600).
+    # SENDER_GROUP_ID, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, COMMENTS_SESSION_SECRET
+    # (root-only, 0600).
     env_file: /etc/nilmamano/site.env
     environment:
       SITE_SOCKET: /run/nilmamano/site.sock
@@ -44,6 +45,10 @@ services:
       - type: bind
         source: /run/nilmamano
         target: /run/nilmamano
+      # Blog comments: the only writable, persistent folder (app/lib/comments-store.ts).
+      - type: bind
+        source: /var/lib/nilmamano/comments
+        target: /data
     networks: [egress]
     depends_on:
       egress:
@@ -60,7 +65,7 @@ services:
     image: ${NM_SITE_IMAGE:?set in release.env}
     command: ["node", "egress-proxy.mjs"]
     environment:
-      EGRESS_ALLOW: api.anthropic.com:443,discord.com:443,api.resend.com:443,api.sender.net:443
+      EGRESS_ALLOW: api.anthropic.com:443,discord.com:443,api.resend.com:443,api.sender.net:443,github.com:443,api.github.com:443
       EGRESS_PORT: "3128"
     networks: [egress, outbound]
     cpus: 0.25

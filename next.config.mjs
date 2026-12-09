@@ -3,7 +3,7 @@ const require = createRequire(import.meta.url);
 
 // Content-Security-Policy (task a346ce37). Outside hosts: Google Analytics
 // (gtag.js and its beacons), the demo iframes in blog posts, and the
-// dsatoolkit.com cover image (blog/toolkit.mdx). zod probes eval with
+// dsatoolkit.com cover image (blog/toolkit.mdx), and GitHub avatars in blog comments. zod probes eval with
 // Function(""); the block is harmless (zod falls back), so no 'unsafe-eval'.
 // Next.js inlines its bootstrap scripts, so script-src needs 'unsafe-inline';
 // the host list still blocks scripts from any other server.
@@ -15,7 +15,7 @@ const CSP = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://dsatoolkit.com https://www.googletagmanager.com https://*.google-analytics.com",
+  "img-src 'self' data: blob: https://dsatoolkit.com https://avatars.githubusercontent.com https://www.googletagmanager.com https://*.google-analytics.com",
   "font-src 'self' data:",
   "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
   "media-src 'self'",

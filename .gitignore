@@ -62,3 +62,6 @@ ops-private/
 
 # Claude Code per-user settings (may hold secrets from "don't ask again")
 **/.claude/settings.local.json
+
+# blog comments database in dev (app/lib/comments-store.ts)
+/.data/

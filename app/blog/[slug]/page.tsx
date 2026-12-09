@@ -9,6 +9,7 @@ import BlogFooter from "../../components/blog-footer";
 import remarkGfm from "remark-gfm";
 import CopyLinkButton from "@/components/CopyLinkButton";
 import ChatWidget from "@/components/chat-widget";
+import BlogComments from "@/components/blog-comments";
 import BlogBackLink from "@/components/BlogBackLink";
 import ReviewNotes, { ChangedText, InlineReviewNotes } from "../../components/review-notes";
 
@@ -142,6 +143,8 @@ export default async function BlogPost({
           </ClientSyntaxHighlighter>
         </div>
       </article>
+
+      <BlogComments slug={post.slug} />
 
       {/* Add the footer component */}
       <BlogFooter currentPostSlug={post.slug} />
