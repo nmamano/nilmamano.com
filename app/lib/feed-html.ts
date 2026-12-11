@@ -3,6 +3,8 @@
 // unified: remark-mdx parses the JSX, and the handlers below turn each site component
 // into plain HTML. Interactive parts (Toc, demos) become links or are left out. Every
 // link, image and anchor gets an absolute https://nilmamano.com URL.
+import fs from "fs";
+import path from "path";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkMdx from "remark-mdx";
@@ -89,8 +91,13 @@ const image = (src: unknown, alt: unknown) => el("img", { src: str(src), alt: st
 // The site components (components/MdxComponents.tsx), as plain HTML.
 const COMPONENTS: Record<string, (props: Record<string, unknown>, children: Hast[]) => Hast | Hast[] | null> = {
   BlogImage: (p) => figure(image(p.src, p.alt), p.caption),
-  BlogVideo: (p) =>
-    figure(el("p", {}, [el("a", { href: str(p.src) }, [text("Watch the video")])]), p.caption),
+  // Substack drops videos, so the feed shows <name>.gif when it sits next to <name>.mp4 in public/.
+  BlogVideo: (p) => {
+    const gif = str(p.src).replace(/\.mp4$/, ".gif");
+    return gif !== str(p.src) && fs.existsSync(path.join(process.cwd(), "public", gif))
+      ? figure(image(gif, p.caption || "Screen recording"), p.caption)
+      : figure(el("p", {}, [el("a", { href: str(p.src) }, [text("Watch the video")])]), p.caption);
+  },
   BlogCarousel: (p) =>
     (Array.isArray(p.images) ? p.images : []).map((img: any) => figure(image(img?.src, img?.alt), img?.caption)),
   DemoEmbed: (p) => el("p", {}, [el("a", { href: str(p.href) }, [text(`Try the demo: ${str(p.title)}`)])]),

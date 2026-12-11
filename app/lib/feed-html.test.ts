@@ -4,6 +4,19 @@ import { postHtml } from "./feed-html";
 import { getAllPosts } from "./blog";
 
 describe("feed HTML", () => {
+  test("a video shows its GIF when one sits next to it, else a link", () => {
+    const html = postHtml(
+      "demo",
+      [
+        '<BlogVideo src="/blog/decision-feed/inbox-pick.mp4" width="75%" />',
+        "",
+        '<BlogVideo src="/blog/demo/no-gif.mp4" caption="A clip" />',
+      ].join("\n")
+    );
+    expect(html).toContain('<img src="https://nilmamano.com/blog/decision-feed/inbox-pick.gif" alt="Screen recording">');
+    expect(html).toContain('<a href="https://nilmamano.com/blog/demo/no-gif.mp4">Watch the video</a>');
+  });
+
   test("site components become plain HTML with absolute URLs", () => {
     const html = postHtml(
       "demo",
