@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<!-- Cover for "Formal Verification in Isomux". The two code cards are verbatim
+     excerpts from the Isomux repo (Dec 7, 2026): formal/asks/Asks.tla and
+     server/policy/rules/ask.cedar. Render: node _source_assets/isomux_formal_verification_cover_render.cjs -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #06080f; }
+  #card {
+    width: 1200px; height: 630px; position: relative; overflow: hidden;
+    font-family: Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(900px 620px at 84% 50%, #1b2d2a 0%, rgba(27,45,42,0) 68%),
+      linear-gradient(140deg, #0a1120 0%, #070c17 52%, #05080f 100%);
+  }
+  #card::before {
+    content: ""; position: absolute; inset: 0; opacity: .5;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(120,160,230,.055) 0 1px, transparent 1px 84px),
+      repeating-linear-gradient(-45deg, rgba(120,160,230,.055) 0 1px, transparent 1px 84px);
+  }
+  .left { position: absolute; left: 78px; top: 178px; }
+  .title { font-size: 66px; font-weight: 800; letter-spacing: -1.6px; line-height: 1.1; color: #fff; }
+  .title .accent { color: #a3be8c; }
+  .rule { width: 92px; height: 5px; border-radius: 3px; background: #88c0d0; margin-top: 34px; }
+  .sub { margin-top: 26px; font-size: 24px; font-weight: 500; color: #93a4c2; letter-spacing: -.2px; }
+  .code { position: absolute; width: 600px; border-radius: 12px; background: #2e3440;
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.07);
+    font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; line-height: 1.6; color: #d8dee9; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: #3b4252; font-family: Inter, sans-serif; font-size: 14px; color: #9aa5b8; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #4c566a; }
+  .bar span { margin-left: 8px; }
+  pre { padding: 14px 18px 16px; white-space: pre; }
+  .k { color: #81a1c1; } .f { color: #88c0d0; } .s { color: #a3be8c; } .c { color: #616e88; } .o { color: #b48ead; }
+  .back { right: 70px; top: 64px; opacity: .6; transform: scale(.94); transform-origin: top right; }
+  .front { right: 40px; top: 262px; }
+</style>
+</head>
+<body>
+<div id="card">
+  <div class="left">
+    <div class="title">Formal<br/>Verification<br/>in <span class="accent">Isomux</span></div>
+    <div class="rule"></div>
+    <div class="sub">26 models, every access rule<br/>in Cedar</div>
+  </div>
+  <div class="code back">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>formal/asks/Asks.tla</span></div>
+<pre><span class="f">MayAnswer</span>(kind, role, via, reach, view) <span class="o">==</span>
+  &lt;&lt;kind, role, via, reach, view&gt;&gt; <span class="o">\in</span> MAY_ANSWER
+<span class="f">MayCall</span>(route, caller) <span class="o">==</span>
+  &lt;&lt;route, caller&gt;&gt; <span class="o">\in</span> ROUTE_CALLERS
+
+<span class="c">\* An API token only narrows what a browser session</span>
+<span class="c">\* of its member may answer ...</span></pre>
+  </div>
+  <div class="code front">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>server/policy/rules/ask.cedar</span></div>
+<pre><span class="o">@id</span>(<span class="s">"ask-see"</span>)
+<span class="k">permit</span> (<span class="k">principal is</span> AskViewer,
+        <span class="k">action</span> == Action::<span class="s">"ask.see"</span>,
+        <span class="k">resource is</span> AskItem)
+<span class="k">when</span> {
+  principal.hasUser &amp;&amp;
+  (<span class="k">if</span> !resource.hasAgent
+   <span class="k">then</span> principal.isRequestMember
+   <span class="k">else</span>
+     resource.roomKnown &amp;&amp; ...</pre>
+  </div>
+</div>
+</body>
+</html>

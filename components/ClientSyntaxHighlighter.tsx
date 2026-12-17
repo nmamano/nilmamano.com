@@ -28,6 +28,7 @@ export default function ClientSyntaxHighlighter({
             await import("prismjs/components/prism-cpp");
             await import("prismjs/components/prism-typescript");
             await import("prismjs/components/prism-sql");
+            (await import("./prism-tla")).registerTla(Prism);
           } catch (err) {
             console.warn("Failed to load some language support:", err);
             // Continue with basic highlighting
