@@ -5,7 +5,7 @@ source: both
 status: published
 xUrl: 'https://x.com/Nil053/status/2130736072804241623'
 tweetId: '2130736072804241623'
-linkedinUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7536494826238849025'
+linkedinUrl: 'https://www.linkedin.com/feed/update/urn:li:activity:7536502234357039106'
 segments: 1
 images:
   - /posts/email-to-my-mailing-list-4241623/email.png
