@@ -1,5 +1,5 @@
 // Renders _source_assets/isomux_formal_verification_cover.html to the post cover.
-// Run from the repo root: node _source_assets/isomux_formal_verification_cover_render.cjs
+// Run from the repo root: NODE_PATH=~/nil/commit-plot/node_modules node _source_assets/isomux_formal_verification_cover_render.cjs
 const path = require('path');
 const { chromium } = require('playwright-core');
 (async () => {
