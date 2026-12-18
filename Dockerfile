@@ -6,8 +6,9 @@
 # changes one layer and an unchanged layer is not pulled again. Keep the year
 # lines in step with YEARS in ops/self-host/stage-image.mjs.
 # Secrets come at run time from a root-only env file on the VPS (compose.yaml).
-# Node 22.23.4 fixes CVE-2026-111497 (Brotli decoder, 2026-10-21); bump the tag and digest together.
-FROM node:22.23.4-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d
+# Node 22.24.0 has the 2026-12-09 security release (HTTP/2, TLS renegotiation, IPv6 SAN, PEM passphrase);
+# 22.23.4 fixed CVE-2026-111497 (Brotli decoder). Bump the tag and digest together.
+FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070
 # Memory limit 512 MiB (compose.yaml); the V8 heap cap keeps Node under it.
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 NODE_OPTIONS=--max-old-space-size=384
 WORKDIR /app
