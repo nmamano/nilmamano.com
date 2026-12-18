@@ -162,7 +162,7 @@ The biggest step is running the installer from inside the box. It turns a fresh 
 
 ### Securing the DB
 
-The web storefront app and the provisioner get distinct DB roles with narrow per-table, per-action grants.[^stripekeys] The web role is the most restricted. E.g., it can enqueue operations but not drive them (INSERT and SELECT on `operations`, no UPDATE). Neither role can DELETE anything. We audit the permissions by keeping two lists: what each role is allowed to do, and what the deployed code actually does (as traced by a reviewer agent). A test ensures they match: no missing permissions and no extra permissions.
+The web storefront app and the provisioner get distinct DB roles with narrow per-table, per-action grants. The web role is the most restricted. E.g., it can enqueue operations but not drive them (INSERT and SELECT on `operations`, no UPDATE). Neither role can DELETE anything. We audit the permissions by keeping two lists: what each role is allowed to do, and what the deployed code actually does (as traced by a reviewer agent). A test ensures they match: no missing permissions and no extra permissions.
 
 A similar split applies to Stripe: the storefront can only create Checkout Sessions; the provisioner can read subscriptions and invoices and expire stale checkouts. Neither of them lets someone issue refunds, move money out, or read a card number. Both the storefront and the provisioner refuse to build a Stripe client with a full account key.
 
