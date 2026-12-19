@@ -1,16 +1,16 @@
 ---
-title: "Implementing the Decision Feed in Isomux"
+title: "Implementing the Decision Inbox in Isomux"
 date: "2026-12-07"
-excerpt: "How the Isomux Inbox implements the Decision Feed: Asks from any agent, one-tap picks, actions inside the Ask, and answers that turn into rules."
+excerpt: "How the Isomux Inbox implements the Decision Inbox: Asks from any agent, one-tap picks, actions inside the Ask, and answers that turn into rules."
 coverImage: "/blog/decision-feed-isomux/cover.png"
 categories: ["isomux", "ai", "swe"]
 ---
 
-In [The Decision Feed](/blog/decision-feed), I described a workflow where agents bring you decisions and actions that need you to a centralized location: the Decision Feed. The pattern is emerging fast (e.g., [1](https://plannotator.ai/inbox/), [2](https://x.com/geclos/status/2128429035038339506), [3](https://x.com/SavannahFeder/status/2127248015446638967)).
+In [The Decision Inbox](/blog/decision-feed), I described a workflow where agents bring you decisions and actions that need you to a centralized location: the Decision Inbox. The pattern is emerging fast (e.g., [1](https://plannotator.ai/inbox/), [2](https://x.com/geclos/status/2128429035038339506), [3](https://x.com/SavannahFeder/status/2127248015446638967)).
 
 This post is about my implementation: the [Isomux](https://isomux.com) Inbox.[^attempts] I polished it to the point where I make almost all my calls from it. In the last 30 days, I answered 1,882 Asks from 42 agents, and 66% of my answers were exactly the agent's pick.[^numbers]
 
-[^attempts]: My first two swings at implementing the Decision Feed ([1](https://github.com/nmamano/isomux-loop) and [2](https://github.com/nmamano/antifeed)) were standalone apps. But once it became clear that _everyone_ would benefit from this workflow, it made sense to make it an integral part of any meta-harness, Isomux included.
+[^attempts]: My first two swings at implementing the Decision Inbox ([1](https://github.com/nmamano/isomux-loop) and [2](https://github.com/nmamano/antifeed)) were standalone apps. But once it became clear that _everyone_ would benefit from this workflow, it made sense to make it an integral part of any meta-harness, Isomux included.
 
 [^numbers]: From Nov 5 to Dec 5: 63 Asks a day on average (30% answered from my phone), and 168 on the busiest day. Half got my answer within 24 minutes. 1,726 came with the agent's pick, and 1,240 got exactly that pick. 581 carried screenshots or files. Isomux logs every Ask, which is where these numbers come from.
 

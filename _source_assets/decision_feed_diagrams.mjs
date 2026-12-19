@@ -1,5 +1,5 @@
-// Generates the conceptual diagrams for "The Decision Feed":
-// the EDA loop, gates vs. one Decision Feed, and the black hole.
+// Generates the conceptual diagrams for "The Decision Inbox" (slug decision-feed):
+// the EDA loop, gates vs. one Decision Inbox, and the black hole.
 // Same style as the other site diagrams (personal_software_suites_layers.mjs).
 // Run from the repo root: node _source_assets/decision_feed_diagrams.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -72,7 +72,7 @@ mkdirSync(OUT, { recursive: true });
   writeFileSync(`${OUT}/eda-loop.svg`, svg(W, H, b));
 }
 
-// 2. Two projects: four human queues vs. one Decision Feed.
+// 2. Two projects: four human queues vs. one Decision Inbox.
 {
   const W = 1000;
   const stages = ["Filed", "Triage", "Work", "Merge", "Sign-off", "Push"];
@@ -107,9 +107,9 @@ mkdirSync(OUT, { recursive: true });
   const sep = bY + rh + 40;
   b += `  <line x1="24" y1="${sep}" x2="976" y2="${sep}" stroke="#e2e8f0" stroke-width="2"/>\n`;
 
-  // After: every gate sends to the one Decision Feed.
+  // After: every gate sends to the one Decision Inbox.
   const top2 = sep + 70;
-  b += text(24, top2 - 22, "After: 1 Decision Feed", { size: 20, weight: 700, anchor: "start" });
+  b += text(24, top2 - 22, "After: 1 Decision Inbox", { size: 20, weight: 700, anchor: "start" });
   const a2 = top2, b2 = top2 + 250;
   b += row(a2, "Project A") + row(b2, "Project B");
   const nw = 300, nh = 70, nx = (mid(1) + mid(4)) / 2 - nw / 2, ny = (a2 + rh + b2) / 2 - nh / 2;
@@ -119,13 +119,13 @@ mkdirSync(OUT, { recursive: true });
     b += arrow(mid(i), b2, tx, ny + nh, C.orange.s);
   }
   b += box(nx, ny, nw, nh, C.orange, 12);
-  b += text(nx + nw / 2, ny + 30, "Decision Feed", { size: 20, weight: 700, fill: C.orange.s });
+  b += text(nx + nw / 2, ny + 30, "Decision Inbox", { size: 20, weight: 700, fill: C.orange.s });
   b += text(nx + nw / 2, ny + 53, "every decision, one queue", { size: 14, weight: 500, fill: C.orange.s, opacity: 0.85 });
   b += you(nx + nw + 44, ny + nh / 2);
   writeFileSync(`${OUT}/single-decision-feed.svg`, svg(W, b2 + rh + 30, b));
 }
 
-// 3. The black hole: a gravity well. Event sources slide down into the Decision Feed.
+// 3. The black hole: a gravity well. Event sources slide down into the Decision Inbox.
 {
   const W = 1000, H = 500, cx = 500, top = 150, R = 440, rMin = 46, tilt = 0.26;
   // Depth of the well at radius r: flat at the rim, steep near the center.
@@ -152,7 +152,7 @@ mkdirSync(OUT, { recursive: true });
   b += `  <ellipse cx="${cx}" cy="${f1(hy)}" rx="${rMin * 2.1}" ry="${f1(rMin * tilt * 2.6)}" fill="url(#glow)"/>\n`;
   b += `  <ellipse cx="${cx}" cy="${f1(hy)}" rx="${rMin}" ry="${f1(rMin * tilt)}" fill="#1a1530" stroke="${C.orange.s}" stroke-width="2.5"/>\n`;
   b += box(cx - 95, hy + 28, 190, 40, C.orange, 20);
-  b += text(cx, hy + 54, "Decision Feed", { size: 17, weight: 700, fill: C.orange.s });
+  b += text(cx, hy + 54, "Decision Inbox", { size: 17, weight: 700, fill: C.orange.s });
   // Event sources on the slope, each with a short arrow down the well. The ones it ate first are deepest.
   const items = [
     ["Group chats", C.purple, 400, 0.3], ["Online shopping", C.green, 390, 2.85],
