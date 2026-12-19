@@ -50,7 +50,7 @@ Give them a UI to find their skills, sorted by what they use most.
   width="70%"
 />
 
-Skills only apply at the beginning of a chat message, so the "Sk" button near the input area disappears once the user starts typing.
+Skills only apply at the beginning of a chat message, so the "Skill" button near the input area disappears once the user starts typing.
 
 Showing usage counts is oddly satisfying. I'm almost at 1000 /clear's :)
 
@@ -72,7 +72,7 @@ For browsing, editing, and creating skills, there's a full skills page:
 
 ### 4. Stop making users copy-paste
 - Selecting text in the conversation (or the terminal) should offer a "Cite" tooltip to drop it in the chat.
-- When an agent wants you to run a command, it should offer you a button to copy it to terminal.
+- When an agent wants you to run a command, it should offer you a button to run it (or at least to copy it to the terminal).
 
 <BlogImage
   src="/blog/agent-ui/copy-to-terminal.png"
@@ -226,6 +226,8 @@ The inbox collects the asks from all agents in one place:
 
 Urgent things go through _pages_ instead: they reach the user's phone through Discord or device notifications, and repeat until someone acks them.
 
+I wrote more about how I use it in [The Decision Inbox](/blog/decision-feed).
+
 ### 12. Live collaboration
 
 Let users collaborate as if it was Google Docs.
@@ -239,7 +241,7 @@ For example, I added my dad (not a coder, not an English speaker) to my isomux o
   alt="A desk in the isomux office belonging to agent 1, whose name and conversation topic are blacked out. A ghost avatar labeled 'Dad' stands beside the desk, showing that a second person is currently viewing that agent's conversation"
 />
 
-The hard part is the tradeoff between collaboration and privacy. For isomux I went all in on trust - office members all have access to the same file system and terminal, so you should only add people you trust fully.
+The hard part is the tradeoff between collaboration and privacy. At first, I went all in on trust: office members shared the same file system and terminal. Now, owners can limit a member to some areas (e.g., a contractor who only reads tasks), and on Linux, run a member's agents as a separate OS user.
 
 **Bonus:** Live user tracking, like in Google Docs.
 
@@ -277,11 +279,11 @@ To help keep track of multi-agent systems, in Isomux, agent-to-agent messages sh
   alt="An isomux chat with an agent named Frontend Dev. A member asks for a dark mode toggle with Reviewer's sign-off before merge. Between the agent's replies, two one-row 'Send a message to' cards show the receiving agent's face and linked name, Reviewer and then Backend Dev, followed by the start of the message. Each answer arrives as a compact row with a dashed left edge: the sender's face, linked name and room ('Reviewer · Web App', 'Backend Dev · API'), and the text clamped to two lines, the longer one with an expand chevron"
 />
 
-### 14. The 5-hour hack
+### 14. Resume after usage limits
 
-You know when you hit the 5-hour limit one hour in, and wonder what to do for four hours?
+When an agent hits a usage limit, it should continue by itself after the limit resets.
 
-This is a bit cheeky, but a cron job that pings each provider every 5 hours is a slight improvement: this way, the 5h window resets on average 2.5h after you start working.[^interview]
+**Bonus:** You know when you hit the 5-hour limit one hour in, and wonder what to do for four hours? This is a bit cheeky, but a cron job that pings each provider every 5 hours is a slight improvement: this way, the 5h window resets on average 2.5h after you start working.[^interview]
 
 [^interview]: One time, I had a vibe coding interview and timed my 5-hour reset to fall in the middle of it.
 
@@ -368,7 +370,27 @@ The whole loop:
   alt="The loop app open at its short address, with the chat widget open on the right. The app shows its task-state diagram on the left and a design packet card in the Triage queue in the middle. The widget panel, titled 'Chat with Isomux Curator' with an 'Open app directly' link, notes that the chat is shared with members of the agent's room, shows the curator's last reply summarizing triage decisions, and has a hint to paste a screenshot, a message box, and Attach image and Send buttons. A 'Chat' button with the curator's avatar sits in the bottom-right corner"
 />
 
-### 19. Experiment: slide mode
+### 19. Put every integration on one page
+Non-technical users won't edit a config file to connect their agents to things.
+
+The Isomux Integrations page covers the following:
+- Model providers (Claude, Codex, OpenCode)
+- MCP servers
+- Secrets and environment variables
+- Voice (the browser's speech APIs or OpenAI)
+- Browser use: agents work in a tab of your own Chrome
+- Computer use: agents use apps on your Windows computer or Mac
+- Chat apps: WhatsApp, Discord and Telegram
+- GitHub issues, the pager and API tokens
+
+You can test each one from the page.
+
+<BlogImage
+  src="/blog/agent-ui/integrations-page.png"
+  alt="The Isomux Integrations page in the demo office. A left column lists Model providers, MCP servers, Secrets, Variables, Voice, Browser Use, Computer Use, GitHub issues, Pager, API tokens and Messaging. The Model providers tab is open: 'Set up what agents can use, for the office and for each member', and a Usage card with a bar per account showing weekly and 5-hour use, for two office-wide accounts and the members Marco, Lena and Omar"
+/>
+
+### 20. Experiment: slide mode
 
 Agents yap too much; users tune out. _Slide mode_ forces the agent to design a single slide for each turn. E.g.:
 
@@ -380,7 +402,7 @@ Agents yap too much; users tune out. _Slide mode_ forces the agent to design a s
 
 I don't use slide mode much because generation is too slow. Attempts to speed it up degraded slide quality too much.
 
-### 20. Experiment: continuation variants
+### 21. Experiment: continuation variants
 
 The model produces probabilities for every token. How can we use that?
 
