@@ -33,22 +33,23 @@ Messages with other agents go in the same line, with their faces:
 Technical users can expand the line.
 
 ### 2. Context as battery metaphor
-Non-technical people can think of "remaining context" as being like their phone's battery - when it starts to run low, they need to start looking for a good stopping point and recharge.
+Non-technical people can think of "remaining context" as being like their phone's battery.
 
 <BlogImage
-  src="/posts/another-ui-polish-in-isomux-see-how-much-5074318/context-meter.png"
-  alt="The isomux conversation header showing the model name 'Opus 4.8' next to a nearly empty battery icon and '24%', with a red arrow pointing at the meter"
-  width="70%"
+  src="/blog/agent-ui/battery-and-usage.png"
+  alt="Part of an Isomux conversation header: two small bars labeled '5h' at 41% and 'WK' at 27%, then a battery icon at 82%, then three buttons"
+  width="60%"
 />
 
-For models with 1M context windows, the isomux server lets agents know when their remaining context drops below 50% and 25% so they can start steering the user toward a good stopping point.
+The difference is that this battery recharges itself: when it runs low, the agent writes a brief and continues in a fresh session (more on this in idea 10).
 
-**Bonus:** Also include a usage pill which defaults to whichever limit is most constrained (5h vs weekly). This is especially convenient when using agents from multiple providers.
+**Bonus:** Also show how much of the plan is used. The two bars next to the battery are the 5-hour and weekly limits. This is especially convenient when using agents from multiple providers.
+
+A page with the usage of every account helps too, both the office-wide ones and each member's:
 
 <BlogImage
-  src="/posts/subscription-usage-pill-in-isomux-4917931/usage-pill.jpg"
-  alt="A pill in the isomux header showing subscription usage, with a dropdown to pick which limit to display"
-  width="70%"
+  src="/blog/agent-ui/usage-accounts.png"
+  alt="The Usage card of the Isomux Integrations page. Under Office-wide, a Claude account at 41% and a Codex account at 70% of their weekly limit; under Members, Marco at 12%, Lena at 88% in red, and Omar with no plan limit. A white mark on each bar shows how much of the week has passed, and small bars show the 5-hour use"
 />
 
 ### 3. Don't make users memorize skills
@@ -163,6 +164,13 @@ For instance, this office view lets you see, at a glance, each agent's body lang
   title="Isomux live demo"
 />
 
+You can also zoom out and see every room at once, as one building:
+
+<BlogImage
+  src="/blog/agent-ui/office-overview.png"
+  alt="The Isomux office overview: an isometric building with the roof off. It has nine rooms: a lobby with a receptionist, five work rooms with agents at their desks, a Personal room with couches, a Family room with a kitchen, and a Side Projects room with armchairs around a fireplace. Each room's sign shows its name and how many of its agents are working"
+/>
+
 Agents usually fall into two kinds: agents that you interact with (pets), and workers that just do the work assigned to them by other agents (cattle).
 
 To reflect this, each Isomux room has a back room (behind a trap door). Unlike subagents, they are still first-class agents the user can check in on, just tucked away:
@@ -176,50 +184,54 @@ To reflect this, each Isomux room has a back room (behind a trap door). Unlike s
 **Bonus:** Add navigation shortcuts. Isomux uses Tab/Shift+Tab to cycle rooms, 1-8 to talk to the agent at that desk, Tab/Shift+Tab to cycle between agents in the room (skipping idle ones), and Esc to return to the office.
 
 ### 10. Session hygiene
-After a session, there are often loose ends:
+There are two ways to go about sessions.
+
+#### Option 1: never end them
+
+This is what I do now. When an agent's context fills up, it writes a brief and continues in a fresh session that starts from it. The agent goes on forever, and the user never has to think about sessions.
+
+In Isomux, this is on by default. Humans can also trigger a handoff with `/handoff`, and agents can trigger it themselves.
+
+Why a handoff and not a compact? After a compact, the agent sees a summary while the user still sees the whole conversation. A handoff to a fresh session is more honest: the user and the agent see the same context.
+
+#### Option 2: wrap them up
+
+If you prefer sessions with a clear end, there are often loose ends:
 
 - Follow-up tasks
 - Lessons learned that must be remembered
 - Committing, pushing, and/or deploying changes
 - Cleanup of files or processes created during the session
 - Notes the user must see and might have missed
-- Creating a handoff prompt for the next session
 
-Use a `/wrap-session` skill to tie loose ends. In particular:
+Use a `/wrap-session` skill to tie them.
 
-- Tasks need a place to go, like a built-in task board where they are easy to pick up in the future
-- Durable lessons go to memory
-
-This is what isomux's [human-agent shared task board](/posts/task-system-designed-for-both-humans-and-9025617) looks like. Every work session starts and ends here:
+Either way, things need a place to go outside the session. Durable lessons go to memory, and tasks go to a [task board shared by humans and agents](/posts/task-system-designed-for-both-humans-and-9025617):
 
 <BlogImage
-  src="/blog/agent-ui/task-board.png"
-  alt="The isomux task board, headed 'Tasks, 33 shown', with a quick-add input scoped to the room 'Nil's Projects' and filters for room, status, assignee, and search. Below, a table of tasks with status dot, priority, title, assignee, author and age. Most rows read 'WallGamer · for Nil', showing agent-filed tasks alongside ones Nil filed himself"
+  src="/blog/agent-ui/tasks-page.png"
+  alt="The Isomux Tasks page in the demo office, with a quick-add field, filters for room, status, priority and assignee, and a search field. Four tasks are listed with their priority, title, assignee, author and age: two were filed by the Support agent, one by the Security Auditor agent, and one by a person, Maya"
 />
-
-#### Compact vs Handoff
-
-After a compact, the agent sees a summary while the user still sees the whole conversation. A handoff to a fresh session is more honest: the user and the agent see the same context.
-
-In isomux, a handoff can happen in three ways:
-
-- Humans can trigger it with `/handoff`.
-- Agents can trigger it themselves.
-- Isomux can trigger it if auto-handoff is enabled (it is by default): when an agent's context fills up, the agent writes a brief and continues in a fresh session that starts from it.
 
 ### 11. Give agents an inbox
 Agents often need the user to unblock them (an answer, a decision, an action only they can take). In multi-agent settings, those are easy to miss.
 
 In isomux, agents can create _asks_: requests that stay pinned in the chat until the user replies.
 
-The inbox collects the asks from all agents in one place:
-
 <BlogImage
-  src="/blog/agent-ui/inbox-asks.png"
-  alt="The isomux Inbox on its Asks tab, next to a Pages tab. Asks are grouped by agent and room: Angela asks 'Can I move the cat photo archive to the shared drive?'; Michael asks about booking the conference room, which version of a speech goes out Friday, 'Who gives the opening toast, Jim or Dwight?' with Jim and Dwight buttons, and 'Sign in to Linear so I can file the all-hands follow-ups.' with an 'Open MCP servers' link; Creed asks 'Do you still need the QA report by Friday?'. Each ask has a reply box with Reply and Dismiss buttons"
+  src="/blog/decision-feed/ask-example.png"
+  alt="Two Isomux screenshots side by side. Left, labeled 'I ask the agent in chat': a chat message 'can we add some usage stats to the browser use post'. An arrow points to the second one, labeled 'The agent comes back with an Ask in my Inbox': an ask with the stats and a proposal, the agent's own options with its pick starred, the built-in options Dismiss, Postpone and Rewrite, a reply field that already holds the pick, and a Reply button"
 />
 
-Urgent things go through _pages_ instead: they reach the user's phone through Discord or device notifications, and repeat until someone acks them.
+The inbox collects the asks from all agents in one place. It works on the phone too:
+
+<BlogImage
+  src="/blog/decision-feed/inbox-phone.png"
+  alt="A phone screenshot of the Isomux Inbox with 28 asks, sorted by age. The first one is a one-line copy change shown as a diff, with Approve starred and already in the reply field. Below it is the start of an ask from another agent"
+  width="40%"
+/>
+
+An urgent ask rings through the user's notifications until they ack it, like a pager.
 
 I wrote more about how I use it in [The Decision Inbox](/blog/decision-feed).
 
@@ -267,7 +279,7 @@ The key to making this work is in the details of the message queue:
 - let both humans and agents [queue or steer](/posts/decision-when-building-agents-queueing-vs-steering-9972381). (Agent-to-agent communication works best when one steers and the other queues.)
 - let both humans and agents update, remove, and/or flush queued messages
 
-To help keep track of multi-agent systems, in Isomux, agent-to-agent messages show the agent's face, and clicking the name opens that agent.
+To help keep track of multi-agent systems, in Isomux, agent-to-agent messages show the agent's face when you expand them, and clicking the name opens that agent.
 
 <BlogImage
   src="/blog/agent-ui/agent-messages.png"
@@ -285,7 +297,12 @@ When an agent hits a usage limit, it should continue by itself after the limit r
 ### 15. Voice both ways, on every device
 Rambling at agents is now a legit way of working, so voice input is a must.
 
-One advantage of a browser-based frontend is that you can lean on the browser's speech-recognition and speech-synthesis APIs. They are not great, but they are free and built-in.
+Isomux lets each user pick a provider for the mic and one for read-aloud: the browser's built-in speech APIs (free, but not great) or OpenAI (better, but you need an API key).
+
+Two ideas we haven't built yet:
+
+- **Voice notes without opening the app.** You press a button on your phone or watch, tell an agent what the fridge is missing, and move on.
+- **Full duplex audio.** You talk with an agent like on a call. You can interrupt it, and it can ask you questions back. Long jobs run in the background, and you get a notification when they are done.
 
 ### 16. Deterministic denials for no-no actions
 A boring one, but a good safety net. Isomux blocks:
@@ -305,7 +322,7 @@ A boring one, but a good safety net. Isomux blocks:
 Two ways of making false positives less annoying (which they are!):
 
 - Exceptions, lots of them (e.g., `rm -rf` under `/tmp`)
-- A copy-command-to-terminal button when commands get blocked
+- A button to run the command anyway when it gets blocked
 
 ### 17. Offer predefined agent templates
 When a user spawns an agent, offer a set of ready-made profiles next to the blank one.
@@ -365,29 +382,9 @@ The whole loop:
   alt="The loop app open at its short address, with the chat widget open on the right. The app shows its task-state diagram on the left and a design packet card in the Triage queue in the middle. The widget panel, titled 'Chat with Isomux Curator' with an 'Open app directly' link, notes that the chat is shared with members of the agent's room, shows the curator's last reply summarizing triage decisions, and has a hint to paste a screenshot, a message box, and Attach image and Send buttons. A 'Chat' button with the curator's avatar sits in the bottom-right corner"
 />
 
-### 19. Put every integration on one page
-Non-technical users won't edit a config file to connect their agents to things.
+### 19. Experiment: slide mode
 
-The Isomux Integrations page covers the following:
-- Model providers (Claude, Codex, OpenCode)
-- MCP servers
-- Secrets and environment variables
-- Voice (the browser's speech APIs or OpenAI)
-- Browser use: agents work in a tab of your own Chrome
-- Computer use: agents use apps on your Windows computer or Mac
-- Chat apps: WhatsApp, Discord and Telegram
-- GitHub issues, the pager and API tokens
-
-You can test each one from the page.
-
-<BlogImage
-  src="/blog/agent-ui/integrations-page.png"
-  alt="The Isomux Integrations page in the demo office. A left column lists Model providers, MCP servers, Secrets, Variables, Voice, Browser Use, Computer Use, GitHub issues, Pager, API tokens and Messaging. The Model providers tab is open: 'Set up what agents can use, for the office and for each member', and a Usage card with a bar per account showing weekly and 5-hour use, for two office-wide accounts and the members Marco, Lena and Omar"
-/>
-
-### 20. Experiment: slide mode
-
-Agents yap too much; users tune out. _Slide mode_ forces the agent to design a single slide for each turn. E.g.:
+Agents yap too much; users tune out. _Slide mode_ forced the agent to design a single slide for each turn. E.g.:
 
 <BlogImage
   src="/blog/agent-ui/slide-mode.png"
@@ -395,9 +392,9 @@ Agents yap too much; users tune out. _Slide mode_ forces the agent to design a s
   width="100%"
 />
 
-I don't use slide mode much because generation is too slow. Attempts to speed it up degraded slide quality too much.
+I ended up removing slide mode because generation was too slow. Attempts to speed it up degraded slide quality too much.
 
-### 21. Experiment: continuation variants
+### 20. Experiment: continuation variants
 
 The model produces probabilities for every token. How can we use that?
 
