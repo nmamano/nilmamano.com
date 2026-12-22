@@ -40,6 +40,9 @@ export async function GET() {
   const items = posts
     .map((post) => {
       const postUrl = `${siteUrl}/blog/${post.slug}`;
+      const categories = (post.categories ?? [])
+        .map((c) => `\n      <category>${escapeXml(c.toLowerCase())}</category>`)
+        .join("");
       const description = post.excerpt ? escapeCdata(post.excerpt) : "";
 
       return `
@@ -47,7 +50,7 @@ export async function GET() {
       <title>${escapeXml(post.title)}</title>
       <link>${postUrl}</link>
       <guid>${postUrl}</guid>
-      <pubDate>${formatRssDate(post.date)}</pubDate>
+      <pubDate>${formatRssDate(post.date)}</pubDate>${categories}
       <description><![CDATA[${description}]]></description>
       <content:encoded><![CDATA[${escapeCdata(postHtml(post.slug, post.content))}]]></content:encoded>
     </item>`;
