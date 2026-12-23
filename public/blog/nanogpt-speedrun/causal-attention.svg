@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" role="img" aria-label="Causal attention: the last position takes a weighted average of earlier positions and cannot see future tokens" font-family="Inter, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="260" viewBox="0 0 720 260" role="img" aria-label="Causal attention: the last position takes a weighted average of earlier positions and cannot see future tokens" font-family="Inter, Arial, Helvetica, sans-serif">
   <rect x="0" y="0" width="720" height="260" fill="#f7f8fa" rx="8"/>
   <text x="360" y="30" text-anchor="middle" fill="#2f3640" font-size="15">how much the highlighted position takes from each earlier position</text>
   <text x="360" y="50" text-anchor="middle" fill="#5a6470" font-size="13">(example percentages; thicker arc = higher weight)</text>

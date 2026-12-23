@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="185 5 370 445" role="img" aria-label="Model map: embedding, 12 blocks, output head, with tensor shapes" font-family="Inter, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="445" viewBox="185 5 370 445" role="img" aria-label="Model map: embedding, 12 blocks, output head, with tensor shapes" font-family="Inter, Arial, Helvetica, sans-serif">
   <rect x="185" y="5" width="370" height="445" fill="#f7f8fa" rx="8"/>
   <defs>
     <marker id="arrow1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
