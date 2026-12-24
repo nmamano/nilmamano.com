@@ -4,8 +4,8 @@ import { postHtml } from "./feed-html";
 import { getAllPosts } from "./blog";
 
 describe("feed HTML", () => {
-  test("a video shows its GIF when one sits next to it, else a link", () => {
-    const html = postHtml(
+  test("a video shows its GIF when one sits next to it, else a link", async () => {
+    const html = await postHtml(
       "demo",
       [
         '<BlogVideo src="/blog/decision-feed/inbox-pick.mp4" width="75%" />',
@@ -13,12 +13,12 @@ describe("feed HTML", () => {
         '<BlogVideo src="/blog/demo/no-gif.mp4" caption="A clip" />',
       ].join("\n")
     );
-    expect(html).toContain('<img src="https://nilmamano.com/blog/decision-feed/inbox-pick.gif" alt="Screen recording">');
+    expect(html).toContain('<img src="https://nilmamano.com/blog/decision-feed/inbox-pick.gif" alt="Screen recording" width="');
     expect(html).toContain('<a href="https://nilmamano.com/blog/demo/no-gif.mp4">Watch the video</a>');
   });
 
-  test("site components become plain HTML with absolute URLs", () => {
-    const html = postHtml(
+  test("site components become plain HTML with absolute URLs", async () => {
+    const html = await postHtml(
       "demo",
       [
         "<Toc />",
@@ -61,15 +61,27 @@ describe("feed HTML", () => {
     expect(html).not.toMatch(/<[A-Z]/);
   });
 
-  test("every post renders, with no relative URL and no leftover component tag", () => {
+  test("headings get the ids of the post page", async () => {
+    const html = await postHtml("demo", "## What *didn't* `work`?\n\n### Part 2\n\nText.[^1]\n\n[^1]: Note.");
+    expect(html).toContain('<h2 id="what-didn-t-work">');
+    expect(html).toContain('<h3 id="part-2">Part 2</h3>');
+    expect(html).toContain('id="footnote-label"');
+  });
+
+  test("an image in public/ gets its pixel size", async () => {
+    const html = await postHtml("demo", '<BlogImage src="/og-image.jpg" alt="Card" />');
+    expect(html).toMatch(/<img src="[^"]*" alt="Card" width="\d+" height="\d+">/);
+  });
+
+  test("every post renders, with no relative URL and no leftover component tag", async () => {
     const posts = getAllPosts();
     expect(posts.length).toBeGreaterThan(10);
     for (const post of posts) {
-      const html = postHtml(post.slug, post.content);
+      const html = await postHtml(post.slug, post.content);
       expect(html.length).toBeGreaterThan(100);
       const relative = [...html.matchAll(/(?:href|src)="(?!https?:|mailto:)([^"]*)"/g)].map((m) => m[1]);
       expect({ slug: post.slug, relative }).toEqual({ slug: post.slug, relative: [] });
       expect({ slug: post.slug, tag: html.match(/<[A-Z][A-Za-z]*[\s/>]/)?.[0] ?? null }).toEqual({ slug: post.slug, tag: null });
     }
-  });
+  }, 30_000); // renders every post: over 5 s on a busy machine
 });

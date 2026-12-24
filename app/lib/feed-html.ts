@@ -11,6 +11,8 @@ import remarkMdx from "remark-mdx";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import { toHtml } from "hast-util-to-html";
+import sharp from "sharp";
+import { headingId } from "./heading-id";
 import { SITE_URL } from "./site-url";
 
 type Hast = any;
@@ -112,7 +114,7 @@ const COMPONENTS: Record<string, (props: Record<string, unknown>, children: Hast
     el("h4", {}, [text(`Solution ${str(p.number)}: ${str(p.title)}`)]),
     el("p", {}, [el("a", { href: str(p.link) }, [text("Full code & other languages →")])]),
   ],
-  Collapsible: (p, children) => [el("p", {}, [el("strong", {}, [text(str(p.title))])]), ...children],
+  Collapsible: (p, children) => [el("p", str(p.id) ? { id: str(p.id) } : {}, [el("strong", {}, [text(str(p.title))])]), ...children],
   Toc: () => null,
   Table: (_p, c) => el("table", {}, c),
   TableHeader: (_p, c) => el("thead", {}, c),
@@ -162,12 +164,42 @@ function absolutize(node: Hast, postUrl: string) {
   for (const child of node.children ?? []) absolutize(child, postUrl);
 }
 
+const hastText = (node: Hast): string =>
+  node.type === "text" ? node.value : (node.children ?? []).map(hastText).join("");
+
+// Gives markdown headings the ids they have on the post page. The headings of Problem
+// and Solution have no id on the page, so they get none here.
+function heading(state: any, node: any): Hast {
+  const h = el(`h${node.depth}`, {}, state.all(node));
+  h.properties.id = headingId(hastText(h));
+  return h;
+}
+
+// Pixel size of an image in public/, or null (another site, a missing file).
+async function imageSize(url: string) {
+  if (!url.startsWith(`${SITE_URL}/`)) return null;
+  const file = path.join(process.cwd(), "public", decodeURIComponent(new URL(url).pathname));
+  if (!fs.existsSync(file)) return null;
+  const { autoOrient } = await sharp(file).metadata();
+  return autoOrient;
+}
+
+// Puts width and height on each image, so a page that shows the feed does not jump while they load.
+async function addImageSizes(node: Hast): Promise<void> {
+  if (node.type === "element" && node.tagName === "img" && !node.properties.width && !node.properties.height) {
+    const size = await imageSize(str(node.properties.src));
+    if (size) Object.assign(node.properties, { width: size.width, height: size.height });
+  }
+  await Promise.all((node.children ?? []).map(addImageSizes));
+}
+
 const processor = unified()
   .use(remarkParse)
   .use(remarkMdx)
   .use(remarkGfm)
   .use(remarkRehype, {
     handlers: {
+      heading,
       mdxJsxFlowElement: jsx,
       mdxJsxTextElement: jsx,
       mdxFlowExpression: expression,
@@ -176,8 +208,9 @@ const processor = unified()
     } as any,
   });
 
-export function postHtml(slug: string, mdx: string): string {
+export async function postHtml(slug: string, mdx: string): Promise<string> {
   const tree = processor.runSync(processor.parse(mdx)) as Hast;
   absolutize(tree, `${SITE_URL}/blog/${slug}`);
+  await addImageSizes(tree);
   return toHtml(tree);
 }

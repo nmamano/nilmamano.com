@@ -37,12 +37,17 @@ export async function GET() {
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
-  const items = posts
-    .map((post) => {
+  const rendered = await Promise.all(
+    posts.map(async (post) => {
       const postUrl = `${siteUrl}/blog/${post.slug}`;
       const categories = (post.categories ?? [])
         .map((c) => `\n      <category>${escapeXml(c.toLowerCase())}</category>`)
         .join("");
+      // The post's og:image.
+      const cover = post.coverImage
+        ? `\n      <media:content url="${escapeXml(new URL(post.coverImage, siteUrl).href)}" medium="image"/>`
+        : "";
+      const html = await postHtml(post.slug, post.content);
       const description = post.excerpt ? escapeCdata(post.excerpt) : "";
 
       return `
@@ -50,15 +55,16 @@ export async function GET() {
       <title>${escapeXml(post.title)}</title>
       <link>${postUrl}</link>
       <guid>${postUrl}</guid>
-      <pubDate>${formatRssDate(post.date)}</pubDate>${categories}
+      <pubDate>${formatRssDate(post.date)}</pubDate>${categories}${cover}
       <description><![CDATA[${description}]]></description>
-      <content:encoded><![CDATA[${escapeCdata(postHtml(post.slug, post.content))}]]></content:encoded>
+      <content:encoded><![CDATA[${escapeCdata(html)}]]></content:encoded>
     </item>`;
     })
-    .join("\n");
+  );
+  const items = rendered.join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>Nil Pointers</title>
     <link>${siteUrl}</link>

@@ -16,6 +16,7 @@ import { BlogCarousel } from "./BlogCarousel";
 import { Collapsible } from "./Collapsible";
 import { BlogVideoPlayer } from "./blog-video";
 import { publicAssetUrl } from "@/app/lib/site-url";
+import { headingId } from "@/app/lib/heading-id";
 
 interface BlogImageProps {
   src: string;
@@ -361,12 +362,7 @@ const textOf = (node: any): string => {
   return textOf(node.props?.children);
 };
 
-const slugify = (children: any) => {
-  return textOf(children)
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)+/g, "");
-};
+const slugify = (children: any) => headingId(textOf(children));
 
 // Define all your MDX components here
 const components = {
