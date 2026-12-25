@@ -184,13 +184,23 @@ async function imageSize(url: string) {
   return autoOrient;
 }
 
+const images = (node: Hast): Hast[] =>
+  node.type === "element" && node.tagName === "img" ? [node] : (node.children ?? []).flatMap(images);
+
+// Substack skips an image with a stated height below about 300 px when it picks the post's
+// thumbnail (measured on 60 posts, 2026-12-25; the smallest it took was 303 px, the largest it skipped 252).
+const MIN_THUMBNAIL_HEIGHT = 300;
+
 // Puts width and height on each image, so a page that shows the feed does not jump while they load.
-async function addImageSizes(node: Hast): Promise<void> {
-  if (node.type === "element" && node.tagName === "img" && !node.properties.width && !node.properties.height) {
-    const size = await imageSize(str(node.properties.src));
-    if (size) Object.assign(node.properties, { width: size.width, height: size.height });
-  }
-  await Promise.all((node.children ?? []).map(addImageSizes));
+// A post with only small images gets none, or it would have no thumbnail on Substack.
+async function addImageSizes(tree: Hast): Promise<void> {
+  const sized = await Promise.all(
+    images(tree)
+      .filter((img) => !img.properties.width && !img.properties.height)
+      .map(async (img) => ({ img, size: await imageSize(str(img.properties.src)) }))
+  );
+  if (!sized.some(({ size }) => size && size.height >= MIN_THUMBNAIL_HEIGHT)) return;
+  for (const { img, size } of sized) if (size) Object.assign(img.properties, { width: size.width, height: size.height });
 }
 
 const processor = unified()

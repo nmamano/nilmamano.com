@@ -73,6 +73,13 @@ describe("feed HTML", () => {
     expect(html).toMatch(/<img src="[^"]*" alt="Card" width="\d+" height="\d+">/);
   });
 
+  test("a post with only small images states no size, so Substack still picks a thumbnail", async () => {
+    const small = '<BlogImage src="/blog/the-dormant-lighthouse/map.png" alt="Small" />'; // 412x230
+    expect(await postHtml("demo", small)).not.toContain(" width=");
+    const mixed = await postHtml("demo", `${small}\n\n<BlogImage src="/og-image.jpg" alt="Card" />`);
+    expect(mixed.match(/ width="/g)).toHaveLength(2);
+  });
+
   test("every post renders, with no relative URL and no leftover component tag", async () => {
     const posts = getAllPosts();
     expect(posts.length).toBeGreaterThan(10);
