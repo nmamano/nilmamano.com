@@ -1,4 +1,4 @@
-import { getPostBySlug, getAllPostSlugs } from "../../lib/blog";
+import { canonicalUrl, getPostBySlug, getAllPostSlugs } from "../../lib/blog";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { notFound } from "next/navigation";
 import components from "../../../components/MdxComponents";
@@ -49,7 +49,7 @@ export async function generateMetadata({
   return {
     title: post.title,
     description: post.excerpt || `${post.title} - Nil Mamano's blog`,
-    alternates: { canonical: `https://nilmamano.com/blog/${post.slug}` },
+    alternates: { canonical: canonicalUrl(post) },
     openGraph: {
       title: post.title,
       description: post.excerpt || `${post.title} - Nil Mamano's blog`,

@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { SITE_URL } from "./site-url";
 
 // Directory where blog posts are stored
 const postsDirectory = path.join(process.cwd(), "blog");
@@ -99,6 +100,15 @@ export function getPostBySlug(slug: string): BlogPost | null {
     console.error(`Error reading post: ${slug}`, error);
     return null;
   }
+}
+
+// The address search engines should index. isomux.com republishes the posts in the
+// "isomux" category from our RSS feed and is the original for them (Nil, 2026-12-21).
+// A WIP post is not in the feed, so it has no page there.
+export function canonicalUrl(post: BlogPost): string {
+  const categories = (post.categories ?? []).map((c) => c.toLowerCase());
+  const site = categories.includes("isomux") && !categories.includes("wip") ? "https://isomux.com" : SITE_URL;
+  return `${site}/blog/${post.slug}`;
 }
 
 // Get all available post slugs (including WIP posts for static generation)
