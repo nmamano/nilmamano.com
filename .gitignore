@@ -6,6 +6,7 @@ old_site
 
 # next.js
 /.next/
+/.next-dev/
 /out/
 
 # production

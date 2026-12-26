@@ -1,4 +1,5 @@
 import { createRequire } from "module";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 const require = createRequire(import.meta.url);
 
 // Content-Security-Policy (task a346ce37). Outside hosts: Google Analytics
@@ -33,6 +34,11 @@ const nextConfig = {
   // Routes read blog/ and posts/ at run time (the chat, unknown slugs).
   outputFileTracingIncludes: {
     "/*": ["./blog/**/*", "./posts/**/*"],
+  },
+  // The feed reads image sizes from public/ at build time only. public/ (400 MB) has its
+  // own image layers (ops/self-host/stage-image.mjs), so keep it out of .next/standalone.
+  outputFileTracingExcludes: {
+    "/rss.xml": ["./public/**/*"],
   },
   eslint: {
     ignoreDuringBuilds: true,
@@ -105,4 +111,6 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// The dev server has its own folder, so `next build` in this checkout does not break it.
+export default (phase) =>
+  phase === PHASE_DEVELOPMENT_SERVER ? { ...nextConfig, distDir: ".next-dev" } : nextConfig;
