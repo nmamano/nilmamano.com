@@ -133,7 +133,7 @@ What if we don't want every agent to be able to UPDATE the database?
 
 We could set it up so the workers are not allowed to do such queries without approval from the lead. If we are paranoid, we can add a "DB Integrity Guard" agent prompted to protect the DB at all costs, and only let that agent approve operations.
 
-Isomux doesn't isolate agents from each other at the OS level yet, so treat this as a guardrail, not a security boundary.[^isolation]
+Isomux can isolate members from each other at the OS level, but not one member's agents, so treat this as a guardrail, not a security boundary.[^isolation]
 
 ## Another example
 
@@ -156,6 +156,7 @@ I'm currently looking for design partners.
 
 - Part 1: [Isomux for Enterprise: Agents for Normies](/blog/isomux-enterprise)
 - Landing page: [isomux.com](https://isomux.com)
+- Enterprise: [isomux.com/enterprise](https://isomux.com/enterprise)
 - GitHub (all source available): [github.com/nmamano/isomux](https://github.com/nmamano/isomux)
 - Design and architecture: [nilmamano.com/blog/isomux](/blog/isomux)
 - Personal app store: [nilmamano.com/blog/personal-app-store](/blog/personal-app-store)
@@ -165,7 +166,7 @@ I'm currently looking for design partners.
 
 _Want to leave a comment? You can post under the [linkedin post](https://www.linkedin.com/feed/update/urn:li:activity:7513079421847666689/) or the [X post](https://x.com/Nil053/status/2107314386083909703)._
 
-[^room-size]: An Isomux room has 8 desks, so a crew can have up to 8 agents. That's enough: most crews need a handful.
+[^room-size]: An Isomux room has 8 desks, plus a back room for up to 100 more agents. Most crews need a handful.
 
 [^radical]: There are more radical versions of an AI native company, like [this one](https://www.youtube.com/watch?v=X_JsIHUfUjc), where all data is stored, as soon as it exists, somewhere agents can reach it, so they have full context and can trace any connection. That's probably a good idea for a new company, but it's hard to turn an existing company into one.
 
