@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import components from "../../../components/MdxComponents";
 import ClientSyntaxHighlighter from "../../../components/ClientSyntaxHighlighter";
 import { formatDate } from "../../lib/date-utils";
+import { linkCommentBox } from "../../lib/comment-line";
 import { Metadata } from "next";
 import BlogFooter from "../../components/blog-footer";
 import remarkGfm from "remark-gfm";
@@ -128,7 +129,7 @@ export default async function BlogPost({
           {/* Then wrapped with client-side syntax highlighter */}
           <ClientSyntaxHighlighter>
             <MDXRemote
-              source={post.content}
+              source={linkCommentBox(post.content)}
               components={components}
               options={{
                 // Our own trusted content: allow JSX expression attributes
