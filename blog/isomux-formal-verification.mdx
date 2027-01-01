@@ -6,6 +6,13 @@ coverImage: "/blog/isomux-formal-verification/cover.png"
 categories: ["isomux", "ai", "swe"]
 ---
 
+<Callout>
+This post is part 1 in a series on formal verification:
+
+- **Formal Verification in Isomux** (this post): how we use TLA+ and other tools to find edge cases in Isomux.
+- [TypeScript-Native Formal Verification](/blog/typescript-native-formal-verification): models that run the real code, and which tool to choose.
+</Callout>
+
 Software formalization has become a hot topic. It started with math proofs, where Lean turned out to be so effective, we got a [proof of the Riemann Hypothesis](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) itself.
 
 Naturally, engineers started wondering if those capabilities would transfer to their domain. As we'll see, the answer is yes. Here are some tweets on that discourse: [1](https://x.com/poteto/status/2111926622278521253), [2](https://x.com/steida/status/2102510340311544275), [3](https://x.com/tunguz/status/2129308360109408310), [4](https://x.com/__gxyang__/status/2128696459893612611), [5](https://x.com/headinthebox/status/2123493461685047633).
@@ -243,5 +250,7 @@ The gap between TLA+ models and the code they mirror is annoying. It erodes conf
 I think that's the point of Bend 2: a language with built-in verification capabilities. I will consider trying languages like that for my next project, but it's not feasible for Isomux.
 
 While we are in TypeScript land, it would be interesting if someone built a TS library for specifying state machines in TS and a checker for them. Then, the server's core logic could be written as those state machines, and the checker would try every order of events on the code that actually runs, with no mirror to keep in step.
+
+**Update (January 2027):** someone did, a day later. See [TypeScript-Native Formal Verification](/blog/typescript-native-formal-verification).
 
 _Want to leave a comment? You can post under the [linkedin post](https://www.linkedin.com/feed/update/urn:li:ugcPost:7539412125069348865/) or the [X post](https://x.com/Nil053/status/2133645488390123944)._
